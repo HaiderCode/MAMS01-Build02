@@ -52,9 +52,6 @@ dotnet_style_readonly_field = true:suggestion
 # Pattern matching preference
 csharp_style_pattern_matching_over_is_with_cast_check = true:suggestion
 
-# File header
-file_header_template = "/* Copyright (c) {year} MAMS01-Build02 */"
-
 # Whitespace and newlines
 trim_trailing_whitespace = true
 

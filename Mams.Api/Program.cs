@@ -1,4 +1,6 @@
-// "/* Copyright (c) {year} MAMS01-Build02 */"
+using Mams.Data;
+
+using Microsoft.EntityFrameworkCore;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -7,6 +9,10 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+// Add DbContext using SQL Server.
+builder.Services.AddDbContext<MamsDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("MamsDbConnection")));
 
 WebApplication app = builder.Build();
 
