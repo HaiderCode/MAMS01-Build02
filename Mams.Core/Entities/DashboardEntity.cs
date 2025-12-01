@@ -1,7 +1,7 @@
 // DashboardEntity.cs
 using System.ComponentModel.DataAnnotations;
 
-namespace MAMS.Core.Entities;
+namespace Mams.Core.Entities;
 
 /// <summary>
 /// Dashboard card definition stored in the database.

@@ -1,5 +1,5 @@
 // MamsDbContext.cs
-using MAMS.Core.Entities;
+using Mams.Core.Entities;
 
 using Microsoft.EntityFrameworkCore;
 
@@ -40,6 +40,11 @@ public class MamsDbContext(DbContextOptions<MamsDbContext> options) : DbContext(
     /// Dashboard cards table.
     /// </summary>
     public DbSet<DashboardEntity> Dashboards { get; set; } = null!;
+
+    /// <summary>
+    /// Medical assets table.
+    /// </summary>
+    public DbSet<MedicalAssetEntity> MedicalAssets { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

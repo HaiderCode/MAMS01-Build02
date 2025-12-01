@@ -1,5 +1,5 @@
 // DashboardConstants.cs
-namespace MAMS.Core.Constants;
+namespace Mams.Core.Constants;
 
 /// <summary>
 /// Defines constants for dashboard categories, labels, and actions.

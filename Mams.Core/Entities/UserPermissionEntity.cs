@@ -1,5 +1,5 @@
 // UserPermissionEntity.cs
-namespace MAMS.Core.Entities;
+namespace Mams.Core.Entities;
 
 /// <summary>
 /// Join entity linking Users ↔ Permissions (many-to-many).

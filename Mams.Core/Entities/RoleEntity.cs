@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 using System.ComponentModel.DataAnnotations;
 
-namespace MAMS.Core.Entities;
+namespace Mams.Core.Entities;
 
 /// <summary>
 /// Represents a role (e.g., Admin, SuperUser, User).

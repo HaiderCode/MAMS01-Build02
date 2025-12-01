@@ -1,5 +1,5 @@
 // PermissionsConstants.cs
-namespace MAMS.Core.Constants;
+namespace Mams.Core.Constants;
 
 /// <summary>
 /// Fine-grained permissions used in authorization policies.

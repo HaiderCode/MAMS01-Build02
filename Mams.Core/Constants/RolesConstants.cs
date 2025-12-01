@@ -1,5 +1,5 @@
 // RolesConstants.cs
-namespace MAMS.Core.Constants;
+namespace Mams.Core.Constants;
 
 /// <summary>
 /// System roles. Roles are broad categories of authority.

@@ -15,4 +15,11 @@
     <TreatWarningsAsErrors>True</TreatWarningsAsErrors>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Mams.Api\Mams.Api.csproj" />
+    <ProjectReference Include="..\Mams.Core\Mams.Core.csproj" />
+    <ProjectReference Include="..\Mams.Data\Mams.Data.csproj" />
+    <ProjectReference Include="..\Mams.Service\Mams.Service.csproj" />
+  </ItemGroup>
+
 </Project>

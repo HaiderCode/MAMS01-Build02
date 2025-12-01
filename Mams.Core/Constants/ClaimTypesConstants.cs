@@ -1,5 +1,5 @@
 // ClaimTypesConstants.cs
-namespace MAMS.Core.Constants;
+namespace Mams.Core.Constants;
 
 /// <summary>
 /// Centralized claim type keys used across the system.
