@@ -1,30 +1,91 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
+@* NavMenu.razor *@
+@using Microsoft.AspNetCore.Components.Authorization
+@inject AuthenticationStateProvider AuthStateProvider
+
+<nav class="navbar navbar-expand-lg navbar-light bg-light shadow fixed-top">
     <div class="container-fluid">
-        <a class="navbar-brand" href="">Mams.UI</a>
+        <!-- Left: Brand + Toggler -->
+        <a class="navbar-brand mb-2 ms-3 text-dark" href="#">MAMS01-Build02</a>
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mamsNav"
+                aria-controls="mamsNav"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Collapsible content -->
+        <div class="collapse navbar-collapse" id="mamsNav">
+            <!-- Centered links -->
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item p-0">
+                    <NavLink class="nav-link d-flex text-dark" href="/" Match="NavLinkMatch.All">
+                        <i class="bi bi-house-door fs-5 lh-1 align-middle me-2"></i>
+                        <span>Home</span>
+                    </NavLink>
+                </li>
+                <li class="nav-item p-0">
+                    <NavLink class="nav-link d-flex text-dark" href="/settings">
+                        <i class="bi bi-gear fs-5 lh-1 align-middle me-2"></i>
+                        <span>Settings</span>
+                    </NavLink>
+                </li>
+                <li class="nav-item p-0">
+                    <NavLink class="nav-link d-flex text-dark" href="/reports">
+                        <i class="bi bi-bar-chart fs-5 lh-1 align-middle me-2"></i>
+                        <span>Reports</span>
+                    </NavLink>
+                </li>
+            </ul>
+
+            <!-- Right-side auth controls -->
+            <ul class="navbar-nav ms-auto">
+                @if (isAuthenticated)
+                {
+                    <li class="nav-item p-0">
+                        <NavLink class="nav-link d-flex text-dark" href="/profile">
+                            <i class="bi bi-person-circle fs-5 lh-1 align-middle me-2"></i>
+                            <span>Welcome, @userName</span>
+                        </NavLink>
+                    </li>
+                    <li class="nav-item p-0">
+                        <form method="post" action="/api/auth/logout" class="d-inline">
+                            <AntiforgeryToken />
+                            <button type="submit" class="btn btn-link nav-link d-flex text-dark">
+                                <i class="bi bi-box-arrow-right fs-5 lh-1 align-middle me-2"></i>
+                                <span>Logout</span>
+                            </button>
+                        </form>
+                    </li>
+                }
+                else
+                {
+                    <li class="nav-item p-0">
+                        <NavLink class="nav-link d-flex text-dark" href="/login">
+                            <i class="bi bi-box-arrow-right fs-5 lh-1 align-middle me-2"></i>
+                            <span>Login</span>
+                        </NavLink>
+                    </li>
+                }
+            </ul>
+        </div>
     </div>
-</div>
+</nav>
 
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+@code {
+    private bool isAuthenticated;
+    private string? userName;
 
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-    <nav class="nav flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
-            </NavLink>
-        </div>
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="counter">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Counter
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="weather">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
-            </NavLink>
-        </div>
-    </nav>
-</div>
-
+        if (user.Identity is { IsAuthenticated: true })
+        {
+            isAuthenticated = true;
+            userName = user.Identity?.Name ?? "User";
+        }
+    }
+}

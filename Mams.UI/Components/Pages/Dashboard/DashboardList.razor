@@ -1,0 +1,75 @@
+﻿@* DashboardList.razor *@
+@page "/user/dashboard"
+@attribute [Authorize]
+
+@using Mams.Core.Dtos
+@inject AuthenticationStateProvider AuthStateProvider
+@inject NavigationManager Nav
+@inject IDashboardService DashboardService
+
+<PageTitle>User Dashboard</PageTitle>
+
+@if (dashboardCards is null)
+{
+    <div class="alert alert-info">Loading dashboard...</div>
+}
+else if (!dashboardCards.Any())
+{
+    <div class="alert alert-warning">
+        <p>You do not have the required permissions.</p>
+        <p>Please contact your administrator.</p>
+    </div>
+}
+else
+{
+    <div class="container py-4">
+        @foreach (var categoryGroup in dashboardCards
+            .GroupBy(c => c.Category)
+            .OrderBy(g => g.Key))
+        {
+            <h4 class="mb-3 text-primary">
+                @CultureInfo.CurrentCulture.TextInfo.ToTitleCase(categoryGroup.Key)
+            </h4>
+            <div class="row">
+                @foreach (var card in categoryGroup
+                        .OrderBy(c => c.DisplayOrder)
+                        .ThenBy(c => c.Label))
+                {
+                    <div class="col-6 col-md-4 col-lg-3 mb-4">
+                        <div class="card h-100 text-center shadow-sm">
+                            <div class="card-body">
+                                <NavLink href="@card.Route"
+                                         class="text-decoration-none text-dark"
+                                         aria-label="@card.Label">
+                                    <i class="@card.Icon display-4 d-block mb-3"></i>
+                                    <h4 class="card-title fw-bold text-nowrap">
+                                        @CultureInfo.CurrentCulture.TextInfo.ToTitleCase(card.Label)
+                                    </h4>
+                                    <h5 class="card-subtitle fw-bold text-nowrap">
+                                        @CultureInfo.CurrentCulture.TextInfo.ToTitleCase(card.Action)
+                                    </h5>
+                                </NavLink>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private List<DashboardDto>? dashboardCards;
+
+    /// <summary>
+    /// Load dashboard cards for the authenticated user.
+    /// </summary>
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        // Service always returns a list (empty if no permissions)
+        dashboardCards = await DashboardService.GetDashboardCardsAsync(user);
+    }
+}

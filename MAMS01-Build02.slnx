@@ -1,7 +1,4 @@
 <Solution>
-  <Folder Name="/Solution Items/">
-    <File Path=".editorconfig" />
-  </Folder>
   <Project Path="Mams.Api/Mams.Api.csproj" />
   <Project Path="Mams.Core/Mams.Core.csproj" />
   <Project Path="Mams.Data/Mams.Data.csproj" />

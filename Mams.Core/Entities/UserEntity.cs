@@ -51,13 +51,13 @@ public class UserEntity
     /// <summary>
     /// User email address.
     /// </summary>
-    [Required, StringLength(100)]
+    [Required, StringLength(100), EmailAddress]
     public string Email { get; set; } = null!;
 
     /// <summary>
     /// Normalized email for uniqueness checks.
     /// </summary>
-    [Required, StringLength(100)]
+    [Required, StringLength(100), EmailAddress]
     public string EmailNormalized { get; set; } = null!;
 
     /// <summary>
@@ -95,7 +95,7 @@ public class UserEntity
     /// <summary>
     /// Contact phone number.
     /// </summary>
-    [StringLength(50)]
+    [StringLength(50), Phone]
     public string? PhoneNumber { get; set; }
 
     /// <summary>

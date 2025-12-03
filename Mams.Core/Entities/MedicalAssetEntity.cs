@@ -67,14 +67,17 @@ public class MedicalAssetEntity
     [Display(Name = "Risk Level")]
     public MedicalAssetRiskLevelEnum RiskLevel { get; set; }
 
+    [Required]
     [DataType(DataType.Date)]
     [Display(Name = "Purchase Date")]
     public DateTime PurchaseDate { get; set; }
 
+    [Required]
     [DataType(DataType.Date)]
     [Display(Name = "Installation Date")]
     public DateTime InstallationDate { get; set; }
 
+    [Required]
     [DataType(DataType.Date)]
     [Display(Name = "Commission Date")]
     public DateTime CommissionDate { get; set; }

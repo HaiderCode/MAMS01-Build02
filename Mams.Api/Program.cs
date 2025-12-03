@@ -1,5 +1,6 @@
 // Program.cs
 using Mams.Data;
+using Mams.Data.Repositories;
 using Mams.Service.Interfaces;
 using Mams.Service.Services;
 
@@ -16,11 +17,15 @@ public static class Program
         // Add services to the container.
         builder.Services.AddControllers();
 
-        // Register application services
+        // Register application services and repositories.
+        builder.Services.AddScoped<IUserRepository, UserRepository>();
         builder.Services.AddScoped<IAuthService, AuthService>();
         builder.Services.AddScoped<IPasswordHasherService, PasswordHasherService>();
+
+        builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
         builder.Services.AddScoped<IDashboardService, DashboardService>();
-        builder.Services.AddHttpClient<IBootstrapIconService, BootstrapIconService>();
+        builder.Services.AddScoped<IBootstrapIconService, BootstrapIconService>();
+
 
         // Add DbContext using SQL Server.
         builder.Services.AddDbContext<MamsDbContext>(options =>

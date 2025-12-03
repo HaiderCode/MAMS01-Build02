@@ -1,6 +1,7 @@
 // Program.cs (Mams.UI)
 using Mams.Core.Constants;
 using Mams.Data;
+using Mams.Data.Repositories;
 using Mams.Service.Interfaces;
 using Mams.Service.Services;
 using Mams.UI.Components;
@@ -55,6 +56,8 @@ public static class Program
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddScoped<IAuthService, AuthService>();
         builder.Services.AddScoped<IPasswordHasherService, PasswordHasherService>();
+        builder.Services.AddScoped<IAuthService, AuthService>();
+        builder.Services.AddScoped<IPasswordHasherService, PasswordHasherService>();
         builder.Services.AddScoped<IDashboardService, DashboardService>();
         builder.Services.AddHttpClient<IBootstrapIconService, BootstrapIconService>();
 
@@ -81,9 +84,6 @@ public static class Program
 
         app.MapRazorComponents<App>()
             .AddInteractiveServerRenderMode();
-
-        //app.MapAuthEndpoints();
-
         app.Run();
     }
 }

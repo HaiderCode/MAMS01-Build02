@@ -1,4 +1,6 @@
 // DashboardDto.cs
+using System.ComponentModel.DataAnnotations;
+
 namespace Mams.Core.Dtos;
 
 /// <summary>
@@ -8,32 +10,58 @@ namespace Mams.Core.Dtos;
 public sealed record DashboardDto
 {
     /// <summary>
-    /// Unique identifier of the dashboard card.
+    /// Primary key identifier for the dashboard card.
     /// </summary>
-    public int Id { get; init; }
+    [Key]
+    public int Id { get; set; }
 
     /// <summary>
-    /// Display label shown on the dashboard card.
+    /// Category grouping for the card.
     /// </summary>
-    public string Label { get; init; } = string.Empty;
+    [Required, StringLength(200)]
+    public string Category { get; set; } = string.Empty;
 
     /// <summary>
-    /// Category grouping for the dashboard card.
+    /// Display label for the card.
     /// </summary>
-    public string Category { get; init; } = string.Empty;
+    [Required, StringLength(200)]
+    public string Label { get; set; } = string.Empty;
 
     /// <summary>
-    /// Display order within its category.
+    /// Action identifier (used for routing or command execution).
     /// </summary>
-    public int DisplayOrder { get; init; }
+    [Required, StringLength(50)]
+    public string Action { get; set; } = string.Empty;
 
     /// <summary>
-    /// Whether the card is enabled and visible to users.
+    /// Indicates whether the card is enabled.
     /// </summary>
-    public bool Enabled { get; init; }
+    public bool Enabled { get; set; } = false;
 
     /// <summary>
-    /// Permission required to view or manage this card.
+    /// Icon CSS class for the card.
     /// </summary>
-    public string OwnerPermission { get; init; } = string.Empty;
+    [Required, StringLength(100)]
+    public string Icon { get; set; } = "bi bi-window";
+
+    /// <summary>
+    /// Route path for navigation.
+    /// Must start with '/' and contain only letters, numbers, dashes, underscores, or slashes.
+    /// </summary>
+    [Required, StringLength(200)]
+    [RegularExpression(@"^\/[a-zA-Z0-9\/\-_]*$",
+        ErrorMessage = "Route must start with '/' and contain only letters, numbers, dashes, underscores, or slashes.")]
+    public string Route { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Permission required to view or use this card.
+    /// </summary>
+    [Required, StringLength(200)]
+    public string OwnerPermission { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Admin-controlled ordering inside each category.
+    /// </summary>
+    [Range(1, 999, ErrorMessage = "Display order must be between 1 and 999.")]
+    public int DisplayOrder { get; set; } = 0;
 }

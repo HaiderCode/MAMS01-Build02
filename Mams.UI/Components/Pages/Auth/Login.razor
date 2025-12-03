@@ -1,0 +1,106 @@
+@* Login.razor *@
+@page "/login"
+@inject NavigationManager Nav
+@inject AuthenticationStateProvider AuthStateProvider
+
+<PageTitle>Login</PageTitle>
+
+<div class="d-flex align-items-center justify-content-center vh-100">
+    <div class="card shadow-sm p-4" style="max-width: 400px; width: 100%;">
+        <div class="text-center mb-4">
+            <h3 class="fw-bold text-primary">MAMS Login</h3>
+            <p class="text-muted">Sign in to continue</p>
+        </div>
+
+        @if (isAuthenticated)
+        {
+            <div class="alert alert-info" role="alert">
+                You are already signed in as <strong>@userName</strong>.
+            </div>
+
+            <a class="btn btn-outline-primary w-100 mt-3" href="/">
+                <i class="bi bi-house me-2"></i>
+                Return to Home
+            </a>
+
+            <form method="post" action="/api/auth/logout">
+                <AntiforgeryToken />
+                <button type="submit" class="btn btn-outline-danger w-100 mt-3">
+                    <i class="bi bi-box-arrow-right me-2"></i>
+                    Logout &amp; Sign in with another account
+                </button>
+            </form>
+        }
+        else
+        {
+            @if (!string.IsNullOrEmpty(ErrorMessage))
+            {
+                <div class="alert alert-danger" role="alert">@ErrorMessage</div>
+            }
+
+            <form method="post" action="/api/auth/login">
+                <AntiforgeryToken />
+
+                <div class="mb-3">
+                    <label class="form-label" for="email">Email</label>
+                    <input id="email" name="email" type="email" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="password">Password</label>
+                    <input id="password" name="password" type="password" class="form-control" required />
+                </div>
+
+                <div class="form-check mb-3">
+                    <input id="rememberMe" name="rememberMe" type="checkbox" class="form-check-input" value="true" />
+                    <label class="form-check-label" for="rememberMe">Remember me</label>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>
+                    Login
+                </button>
+            </form>
+        }
+    </div>
+</div>
+
+@code {
+    private string? ErrorMessage;
+    private bool isAuthenticated;
+    private string? userName;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user.Identity is { IsAuthenticated: true })
+        {
+            isAuthenticated = true;
+            userName = user.Identity?.Name ?? "User";
+        }
+
+        var uri = new Uri(Nav.Uri);
+        var query = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(uri.Query);
+
+        if (query.TryGetValue("loggedOut", out var loggedOutValues)
+            && loggedOutValues.ToString().Equals("true", StringComparison.OrdinalIgnoreCase))
+        {
+            ErrorMessage = "You have been logged out successfully.";
+            return;
+        }
+
+        if (query.TryGetValue("error", out var errorValues))
+        {
+            var error = errorValues.ToString();
+            ErrorMessage = error switch
+            {
+                "invalid" => "Invalid email or password.",
+                "missing" => "Email and password are required.",
+                "unauthorized" => "You must be active and confirmed to access the system.",
+                _ => "Login failed. Please try again."
+            };
+        }
+    }
+}

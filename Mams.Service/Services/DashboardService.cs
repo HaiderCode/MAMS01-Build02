@@ -1,48 +1,32 @@
 // DashboardService.cs
-using Mams.Core.Constants;
-using Mams.Core.Entities;
-using Mams.Data;
-using Mams.Service.Interfaces;
-using Mams.Core.Dtos;
-
-using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
+
+using Mams.Core.Constants;
+using Mams.Core.Dtos;
+using Mams.Data.Repositories;
+using Mams.Service.Interfaces;
 
 namespace Mams.Service.Services;
 
 /// <summary>
 /// Provides business logic for managing dashboard cards with claims-based authorization.
+/// Consumes DTOs only — all mapping handled in the repository.
 /// </summary>
-public class DashboardService(MamsDbContext db) : IDashboardService
+public class DashboardService(IDashboardRepository repository) : IDashboardService
 {
     public async Task<DashboardDto?> GetDashboardCardByIdAsync(int id, CancellationToken cancellationToken = default)
-    {
-        DashboardEntity? entity = await db.Dashboards.FindAsync([id], cancellationToken);
-        return entity is null ? null : MapToDto(entity);
-    }
+        => await repository.GetByIdAsync(id, cancellationToken);
 
     public async Task<DashboardDto?> UpdateDashboardCardAsync(ClaimsPrincipal user, DashboardDto updatedCard, CancellationToken cancellationToken = default)
     {
         if (!IsAuthorized(user)) return null;
-
-        DashboardEntity? existing = await db.Dashboards.FindAsync([updatedCard.Id], cancellationToken);
-        if (existing is null) return null;
-
-        db.Entry(existing).CurrentValues.SetValues(MapToEntity(updatedCard));
-        await db.SaveChangesAsync(cancellationToken);
-
-        return MapToDto(existing);
+        return await repository.UpdateAsync(updatedCard, cancellationToken);
     }
 
     public async Task<DashboardDto?> CreateDashboardCardAsync(ClaimsPrincipal user, DashboardDto newCard, CancellationToken cancellationToken = default)
     {
         if (!IsAuthorized(user)) return null;
-
-        DashboardEntity entity = MapToEntity(newCard);
-        await db.Dashboards.AddAsync(entity, cancellationToken);
-        await db.SaveChangesAsync(cancellationToken);
-
-        return MapToDto(entity);
+        return await repository.AddAsync(newCard, cancellationToken);
     }
 
     public async Task<List<DashboardDto>> GetDashboardCardsAsync(ClaimsPrincipal user, CancellationToken cancellationToken = default)
@@ -50,61 +34,28 @@ public class DashboardService(MamsDbContext db) : IDashboardService
         if (user?.Identity is not { IsAuthenticated: true }) return [];
         if (!user.HasClaim("ActiveState", "true") || !user.HasClaim("UserConfirmed", "true")) return [];
 
+        // Load all cards from repository
+        List<DashboardDto> all = await repository.GetAllAsync(cancellationToken);
+
+        // Filter by user permissions
         var permissions = user.Claims
             .Where(c => c.Type == ClaimTypesConstants.Permission)
             .Select(c => c.Value)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        List<DashboardEntity> dashCards = await db.Dashboards
-            .Where(d => d.Enabled)
-            .OrderBy(d => d.Category)
-            .ThenBy(d => d.DisplayOrder)
-            .ThenBy(d => d.Label)
-            .ToListAsync(cancellationToken);
-
-        return dashCards
-            .Where(dc => permissions.Contains(dc.OwnerPermission))
-            .Select(MapToDto)
-            .ToList();
+        return [.. all.Where(dc => dc.Enabled && permissions.Contains(dc.OwnerPermission))];
     }
 
     public async Task<bool> DeleteDashboardCardAsync(ClaimsPrincipal user, int id, CancellationToken cancellationToken = default)
     {
         if (!IsAuthorized(user)) return false;
-
-        DashboardEntity? card = await db.Dashboards.FindAsync([id], cancellationToken);
-        if (card is null) return false;
-
-        db.Dashboards.Remove(card);
-        await db.SaveChangesAsync(cancellationToken);
-        return true;
+        return await repository.DeleteAsync(id, cancellationToken);
     }
 
-    // 🔹 Helper: Authorization check
+    // 🔹 Authorization helper
     private static bool IsAuthorized(ClaimsPrincipal user) =>
         user?.Identity is { IsAuthenticated: true }
         && user.HasClaim("ActiveState", "true")
         && user.HasClaim("UserConfirmed", "true")
         && user.HasClaim(ClaimTypesConstants.Permission, PermissionsConstants.Settings.ManageDashboard);
-
-    // 🔹 Mapping helpers
-    private static DashboardDto MapToDto(DashboardEntity entity) => new()
-    {
-        Id = entity.Id,
-        Label = entity.Label,
-        Category = entity.Category,
-        DisplayOrder = entity.DisplayOrder,
-        Enabled = entity.Enabled,
-        OwnerPermission = entity.OwnerPermission
-    };
-
-    private static DashboardEntity MapToEntity(DashboardDto dto) => new()
-    {
-        Id = dto.Id,
-        Label = dto.Label,
-        Category = dto.Category,
-        DisplayOrder = dto.DisplayOrder,
-        Enabled = dto.Enabled,
-        OwnerPermission = dto.OwnerPermission
-    };
 }
