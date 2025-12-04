@@ -128,10 +128,9 @@
 </div>
 
 @code {
-    /// <summary>
-    /// Optional id parameter determines edit mode.
-    /// </summary>
+    // Optional id parameter determines edit mode.
     [Parameter] public int? id { get; set; }
+
     private bool IsEditMode => id.HasValue;
 
     private DashboardDto newCard = new();
@@ -148,9 +147,7 @@
 
     private string? errorMessage;
 
-    /// <summary>
-    /// Initialize form with existing card if edit mode, otherwise create new DTO.
-    /// </summary>
+    // Initialize form with existing card if edit mode, otherwise create new DTO.
     protected override async Task OnInitializedAsync()
     {
         if (IsEditMode)

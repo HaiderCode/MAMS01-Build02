@@ -52,7 +52,7 @@ public class DashboardService(IDashboardRepository repository) : IDashboardServi
         return await repository.DeleteAsync(id, cancellationToken);
     }
 
-    // 🔹 Authorization helper
+    // Authorization helper
     private static bool IsAuthorized(ClaimsPrincipal user) =>
         user?.Identity is { IsAuthenticated: true }
         && user.HasClaim("ActiveState", "true")

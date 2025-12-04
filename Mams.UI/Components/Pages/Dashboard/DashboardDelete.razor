@@ -62,26 +62,20 @@
 </div>
 
 @code {
-    /// <summary>
-    /// Id of the dashboard card to delete.
-    /// </summary>
+    // Id of the dashboard card to delete.
     [Parameter] public int id { get; set; }
 
     private DashboardDto? cardToDelete;
     private bool deleted = false;
     private string? errorMessage;
 
-    /// <summary>
-    /// Load the card to delete on initialization.
-    /// </summary>
+    // Load the card to delete on initialization.
     protected override async Task OnInitializedAsync()
     {
         cardToDelete = await DashboardService.GetDashboardCardByIdAsync(id);
     }
 
-    /// <summary>
-    /// Confirm deletion with authorization check.
-    /// </summary>
+    // Confirm deletion with authorization check.
     private async Task DeleteConfirmed()
     {
         var authState = await AuthStateProvider.GetAuthenticationStateAsync();
@@ -98,8 +92,6 @@
         }
     }
 
-    /// <summary>
-    /// Cancel and return to dashboard.
-    /// </summary>
+    // Cancel and return to dashboard.
     private void Cancel() => Nav.NavigateTo("/user/dashboard", forceLoad: true);
 }

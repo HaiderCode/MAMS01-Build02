@@ -1,37 +1,34 @@
 // Program.cs (Mams.UI)
 using Mams.Core.Constants;
 using Mams.Data;
-using Mams.Data.Repositories;
 using Mams.Service.Interfaces;
 using Mams.Service.Services;
 using Mams.UI.Components;
 
-
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
+
 namespace Mams.UI;
 
 public static class Program
 {
     public static void Main(string[] args)
     {
-
-
         WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
         // Blazor + Razor Components
         builder.Services.AddRazorComponents()
             .AddInteractiveServerComponents();
 
-        // EF Core DbContext
+        // Register DbContext for runtime processes (repositories/services)
         builder.Services.AddDbContext<MamsDbContext>(options =>
             options.UseSqlServer(builder.Configuration.GetConnectionString("MamsDbConnection")));
 
         // Hosted services (startup tasks)
         builder.Services.AddHostedService<DatabaseInitializerService>();
 
-        // Authentication & Authorization
+        // Authentication & Authorization (cookie-based)
         builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(options =>
             {
@@ -43,8 +40,9 @@ public static class Program
                 options.SlidingExpiration = true;
             });
 
+        // Authorization policies (permissions)
         AuthorizationBuilder authBuilder = builder.Services.AddAuthorizationBuilder();
-        foreach (var permission in PermissionsConstants.GetAll())
+        foreach (string permission in PermissionsConstants.GetAll())
         {
             authBuilder.AddPolicy(permission, policy =>
             {
@@ -54,10 +52,6 @@ public static class Program
 
         // Application Services
         builder.Services.AddHttpContextAccessor();
-        builder.Services.AddScoped<IAuthService, AuthService>();
-        builder.Services.AddScoped<IPasswordHasherService, PasswordHasherService>();
-        builder.Services.AddScoped<IAuthService, AuthService>();
-        builder.Services.AddScoped<IPasswordHasherService, PasswordHasherService>();
         builder.Services.AddScoped<IDashboardService, DashboardService>();
         builder.Services.AddHttpClient<IBootstrapIconService, BootstrapIconService>();
 
@@ -67,23 +61,28 @@ public static class Program
 
         WebApplication app = builder.Build();
 
-        // Middleware Pipeline
+        // Middleware pipeline
         if (!app.Environment.IsDevelopment())
         {
             app.UseExceptionHandler("/Error", createScopeForErrors: true);
             app.UseHsts();
         }
+
         app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
         app.UseHttpsRedirection();
         app.UseAntiforgery();
 
+        // Authentication + Authorization
         app.UseAuthentication();
         app.UseAuthorization();
 
+        // Static assets
         app.MapStaticAssets();
 
+        // Map Blazor components
         app.MapRazorComponents<App>()
             .AddInteractiveServerRenderMode();
+
         app.Run();
     }
 }
