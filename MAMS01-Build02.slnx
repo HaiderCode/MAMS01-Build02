@@ -3,5 +3,6 @@
   <Project Path="Mams.Core/Mams.Core.csproj" />
   <Project Path="Mams.Data/Mams.Data.csproj" />
   <Project Path="Mams.Service/Mams.Service.csproj" />
+  <Project Path="Mams.Tools/Mams.Tools.csproj" Id="9c0009b9-2a26-48de-9d9c-85d22f8cdf3d" />
   <Project Path="Mams.UI/Mams.UI.csproj" />
 </Solution>

@@ -1,28 +1,19 @@
 // AuthResultDto.cs
 namespace Mams.Core.Dtos;
 
-/// <summary>
-/// Standardized authentication result returned by the API.
-/// </summary>
+// Standardized authentication result
 public sealed record AuthResultDto
 {
-    /// <summary>
-    /// True if authentication succeeded.
-    /// </summary>
+
+    // True if authentication succeeded.
     public bool Success { get; init; }
 
-    /// <summary>
-    /// True if credentials were invalid (email/password mismatch).
-    /// </summary>
+    // True if credentials were invalid (email/password mismatch).
     public bool InvalidCredentials { get; init; }
 
-    /// <summary>
-    /// True if authenticated but not authorized for the requested resource.
-    /// </summary>
+    // True if authenticated but not authorized for the requested resource.
     public bool Unauthorized { get; init; }
 
-    /// <summary>
-    /// Minimal user summary returned on success (never an EF entity).
-    /// </summary>
+    // Minimal user summary returned on success (never an EF entity).
     public UserSummaryDto? User { get; init; }
 }

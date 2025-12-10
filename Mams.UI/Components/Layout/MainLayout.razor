@@ -2,22 +2,9 @@
 @inherits LayoutComponentBase
 
 <div class="page">
-    <!-- Header with NavMenu -->
-    <header class="container-fluid bg-light border-bottom">
-        <div class="row">
-            <div class="col-12">
-                <NavMenu />
-            </div>
-        </div>
-    </header>
-
-    <!-- Main content area -->
-    <main class="container-fluid mt-4">
-        <div class="row">
-            <div class="col-12">
-                @Body
-            </div>
-        </div>
+    <NavMenu />
+    <main class="container-fluid mt-5">
+        @Body
     </main>
 </div>
 
@@ -27,3 +14,4 @@
     <a href="." class="reload">Reload</a>
     <span class="dismiss">🗙</span>
 </div>
+

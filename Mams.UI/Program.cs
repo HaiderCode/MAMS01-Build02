@@ -1,6 +1,8 @@
 // Program.cs (Mams.UI)
 using Mams.Core.Constants;
 using Mams.Data;
+using Mams.Data.Repositories;
+using Mams.Data.Services;
 using Mams.Service.Interfaces;
 using Mams.Service.Services;
 using Mams.UI.Components;
@@ -21,7 +23,10 @@ public static class Program
         builder.Services.AddRazorComponents()
             .AddInteractiveServerComponents();
 
-        // Register DbContext for runtime processes (repositories/services)
+        // Controllers (API endpoints for Auth, etc.)
+        builder.Services.AddControllers();
+
+        // Register DbContext
         builder.Services.AddDbContext<MamsDbContext>(options =>
             options.UseSqlServer(builder.Configuration.GetConnectionString("MamsDbConnection")));
 
@@ -38,6 +43,8 @@ public static class Program
                 options.AccessDeniedPath = "/";
                 options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
                 options.SlidingExpiration = true;
+                options.Cookie.SameSite = SameSiteMode.Lax; // internal deployment safe
+                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
             });
 
         // Authorization policies (permissions)
@@ -52,12 +59,12 @@ public static class Program
 
         // Application Services
         builder.Services.AddHttpContextAccessor();
+        builder.Services.AddScoped<IPasswordHasherService, PasswordHasherService>();
+        builder.Services.AddScoped<IUserRepository, UserRepository>();
+        builder.Services.AddScoped<IAuthService, AuthService>();
+        builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
         builder.Services.AddScoped<IDashboardService, DashboardService>();
         builder.Services.AddHttpClient<IBootstrapIconService, BootstrapIconService>();
-
-        // Optional future services
-        // builder.Services.AddScoped<IAuditLogService, AuditLogService>();
-        // builder.Services.AddScoped<IDocumentStorageService, DocumentStorageService>();
 
         WebApplication app = builder.Build();
 
@@ -78,6 +85,9 @@ public static class Program
 
         // Static assets
         app.MapStaticAssets();
+
+        // Map controllers (Auth endpoints)
+        app.MapControllers();
 
         // Map Blazor components
         app.MapRazorComponents<App>()

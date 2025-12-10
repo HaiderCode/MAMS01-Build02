@@ -1,4 +1,6 @@
 @* Home.razor *@
+@*Acting as landing page*@
+
 @page "/"
 
 @inject AuthenticationStateProvider AuthStateProvider
@@ -18,6 +20,7 @@
 @code {
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        //await Task.Delay(5000); // Simulate a delay for demonstration purposes)
         if (firstRender)
         {
             var authState = await AuthStateProvider.GetAuthenticationStateAsync();
