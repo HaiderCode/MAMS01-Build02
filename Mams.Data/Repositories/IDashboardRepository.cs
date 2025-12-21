@@ -1,3 +1,5 @@
+// IDashboardRepository.cs
+
 using Mams.Core.Dtos;
 
 namespace Mams.Data.Repositories;
@@ -7,9 +9,9 @@ namespace Mams.Data.Repositories;
 /// </summary>
 public interface IDashboardRepository
 {
-    Task<DashboardDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
-    Task<List<DashboardDto>> GetAllAsync(CancellationToken cancellationToken = default);
-    Task<DashboardDto> AddAsync(DashboardDto dto, CancellationToken cancellationToken = default);
-    Task<DashboardDto?> UpdateAsync(DashboardDto dto, CancellationToken cancellationToken = default);
+    Task<DashboardReadDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
+    Task<List<DashboardReadDto>> GetAllAsync(CancellationToken cancellationToken = default);
+    Task<DashboardReadDto> AddAsync(DashboardCreateDto dto, CancellationToken cancellationToken = default);
+    Task<DashboardReadDto?> UpdateAsync(DashboardUpdateDto dto, CancellationToken cancellationToken = default);
     Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default);
 }

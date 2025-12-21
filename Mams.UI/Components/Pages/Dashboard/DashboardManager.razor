@@ -46,7 +46,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (DashboardDto card in FilteredDashboards)
+                        @foreach (var card in FilteredDashboards)
                         {
                             <tr>
                                 <td>@card.Category</td>
@@ -87,16 +87,16 @@
     private bool IsEditMode => mode.Equals("edit", StringComparison.OrdinalIgnoreCase);
     private bool IsDeleteMode => mode.Equals("delete", StringComparison.OrdinalIgnoreCase);
 
-    private List<DashboardDto>? dashboards;
+    private List<DashboardReadDto>? dashboards;
     private string searchTerm = string.Empty;
 
-    private IEnumerable<DashboardDto> FilteredDashboards =>
+    private IEnumerable<DashboardReadDto> FilteredDashboards =>
         string.IsNullOrWhiteSpace(searchTerm)
-            ? dashboards ?? Enumerable.Empty<DashboardDto>()
-            : dashboards?.Where((DashboardDto c) =>
+            ? dashboards ?? Enumerable.Empty<DashboardReadDto>()
+            : dashboards?.Where((DashboardReadDto c) =>
                 (c.Label ?? string.Empty).Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
                 (c.Category ?? string.Empty).Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
-                (c.Route ?? string.Empty).Contains(searchTerm, StringComparison.OrdinalIgnoreCase)) ?? Enumerable.Empty<DashboardDto>();
+                (c.Route ?? string.Empty).Contains(searchTerm, StringComparison.OrdinalIgnoreCase)) ?? Enumerable.Empty<DashboardReadDto>();
 
     protected override async Task OnInitializedAsync()
     {

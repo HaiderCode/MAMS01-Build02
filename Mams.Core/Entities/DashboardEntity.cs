@@ -1,4 +1,7 @@
 // DashboardEntity.cs
+
+using Microsoft.EntityFrameworkCore;
+
 using System.ComponentModel.DataAnnotations;
 
 namespace Mams.Core.Entities;
@@ -7,61 +10,36 @@ namespace Mams.Core.Entities;
 /// Dashboard card definition stored in the database.
 /// Controlled by admins, filtered by user permissions.
 /// </summary>
+
+[Index(nameof(Category), nameof(Action), nameof(OwnerPermission), IsUnique = true)]
+[Index(nameof(Label))]
 public class DashboardEntity
 {
-    /// <summary>
-    /// Primary key identifier for the dashboard card.
-    /// </summary>
     [Key]
     public int Id { get; set; }
 
-    /// <summary>
-    /// Category grouping for the card.
-    /// </summary>
     [Required, StringLength(200)]
     public string Category { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Display label for the card.
-    /// </summary>
     [Required, StringLength(200)]
     public string Label { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Action identifier (used for routing or command execution).
-    /// </summary>
     [Required, StringLength(50)]
     public string Action { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Indicates whether the card is enabled.
-    /// </summary>
-    public bool Enabled { get; set; } = false;
+    public bool Enabled { get; set; }
 
-    /// <summary>
-    /// Icon CSS class for the card.
-    /// </summary>
     [Required, StringLength(100)]
-    public string Icon { get; set; } = "bi bi-window";
+    public string Icon { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Route path for navigation.
-    /// Must start with '/' and contain only letters, numbers, dashes, underscores, or slashes.
-    /// </summary>
+    // Route path for navigation.
     [Required, StringLength(200)]
-    [RegularExpression(@"^\/[a-zA-Z0-9\/\-_]*$",
-        ErrorMessage = "Route must start with '/' and contain only letters, numbers, dashes, underscores, or slashes.")]
     public string Route { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Permission required to view or use this card.
-    /// </summary>
+    // Permission required to view or use this card.
     [Required, StringLength(200)]
     public string OwnerPermission { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Admin-controlled ordering inside each category.
-    /// </summary>
-    [Range(1, 999, ErrorMessage = "Display order must be between 1 and 999.")]
-    public int DisplayOrder { get; set; } = 0;
+    // Admin-controlled ordering inside each category.
+    public int DisplayOrder { get; set; }
 }

@@ -1,13 +1,10 @@
 ﻿// AuthController.cs
-using Mams.Core.Constants;
 using Mams.Core.Dtos;
 using Mams.Service.Interfaces;
 
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
-
-using System.Security.Claims;
 
 namespace Mams.UI.Controllers;
 

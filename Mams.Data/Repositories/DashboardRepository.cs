@@ -1,4 +1,5 @@
 // DashboardRepository.cs
+
 using Mams.Core.Dtos;
 using Mams.Core.Entities;
 
@@ -12,15 +13,19 @@ namespace Mams.Data.Repositories;
 /// </summary>
 public class DashboardRepository(MamsDbContext db) : IDashboardRepository
 {
-    public async Task<DashboardDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
+    public async Task<DashboardReadDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
-        DashboardEntity? entity = await db.Dashboards.FindAsync([id], cancellationToken);
+        var entity = await db.Dashboards
+             .AsNoTracking()
+             .SingleOrDefaultAsync(d => d.Id == id, cancellationToken);
+
         return entity is null ? null : MapToDto(entity);
     }
 
-    public async Task<List<DashboardDto>> GetAllAsync(CancellationToken cancellationToken = default)
+    public async Task<List<DashboardReadDto>> GetAllAsync(CancellationToken cancellationToken = default)
     {
-        List<DashboardEntity> entities = await db.Dashboards
+        var entities = await db.Dashboards
+            .AsNoTracking()
             .OrderBy(d => d.Category)
             .ThenBy(d => d.DisplayOrder)
             .ThenBy(d => d.Label)
@@ -29,28 +34,29 @@ public class DashboardRepository(MamsDbContext db) : IDashboardRepository
         return [.. entities.Select(MapToDto)];
     }
 
-    public async Task<DashboardDto> AddAsync(DashboardDto dto, CancellationToken cancellationToken = default)
+    public async Task<DashboardReadDto> AddAsync(DashboardCreateDto dto, CancellationToken cancellationToken = default)
     {
-        DashboardEntity entity = MapToEntity(dto);
+        var entity = MapToEntity(dto);
         await db.Dashboards.AddAsync(entity, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
         return MapToDto(entity);
     }
 
-    public async Task<DashboardDto?> UpdateAsync(DashboardDto dto, CancellationToken cancellationToken = default)
+    public async Task<DashboardReadDto?> UpdateAsync(DashboardUpdateDto dto, CancellationToken cancellationToken = default)
     {
-        DashboardEntity? existing = await db.Dashboards.FindAsync([dto.Id], cancellationToken);
+        var existing = await db.Dashboards.FindAsync([dto.Id], cancellationToken);
         if (existing is null) return null;
 
-        db.Entry(existing).CurrentValues.SetValues(MapToEntity(dto));
+        // Normalize then overwrite current values
+        var normalized = MapToEntity(dto);
+        db.Entry(existing).CurrentValues.SetValues(normalized);
         await db.SaveChangesAsync(cancellationToken);
-
         return MapToDto(existing);
     }
 
     public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
-        DashboardEntity? entity = await db.Dashboards.FindAsync([id], cancellationToken);
+        var entity = await db.Dashboards.FindAsync([id], cancellationToken);
         if (entity is null) return false;
 
         db.Dashboards.Remove(entity);
@@ -59,7 +65,7 @@ public class DashboardRepository(MamsDbContext db) : IDashboardRepository
     }
 
     // Mapping helpers
-    private static DashboardDto MapToDto(DashboardEntity entity) => new()
+    private static DashboardReadDto MapToDto(DashboardEntity entity) => new()
     {
         Id = entity.Id,
         Category = entity.Category,
@@ -72,16 +78,15 @@ public class DashboardRepository(MamsDbContext db) : IDashboardRepository
         DisplayOrder = entity.DisplayOrder
     };
 
-    private static DashboardEntity MapToEntity(DashboardDto dto) => new()
+    private static DashboardEntity MapToEntity(DashboardBaseDto dto) => new()
     {
-        Id = dto.Id,
-        Category = dto.Category,
-        Label = dto.Label,
-        Action = dto.Action,
+        Category = dto.Category?.Trim() ?? string.Empty,
+        Label = dto.Label?.Trim() ?? string.Empty,
+        Action = dto.Action?.Trim() ?? string.Empty,
         Enabled = dto.Enabled,
-        Icon = dto.Icon,
-        Route = dto.Route,
-        OwnerPermission = dto.OwnerPermission,
+        Icon = dto.Icon?.Trim() ?? string.Empty,
+        Route = dto.Route?.Trim() ?? string.Empty,
+        OwnerPermission = dto.OwnerPermission?.Trim() ?? string.Empty,
         DisplayOrder = dto.DisplayOrder
     };
 }

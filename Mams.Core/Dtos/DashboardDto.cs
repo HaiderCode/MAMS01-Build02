@@ -1,67 +1,68 @@
 // DashboardDto.cs
+
 using System.ComponentModel.DataAnnotations;
 
 namespace Mams.Core.Dtos;
 
-/// <summary>
-/// Data transfer object representing a dashboard card.
-/// Used to expose dashboard information without leaking EF entities.
-/// </summary>
-public sealed record DashboardDto
+// Base DTO
+public record DashboardBaseDto
 {
-    /// <summary>
-    /// Primary key identifier for the dashboard card.
-    /// </summary>
-    [Key]
-    public int Id { get; set; }
-
-    /// <summary>
-    /// Category grouping for the card.
-    /// </summary>
     [Required, StringLength(200)]
+    [RegularExpression(@"^\S.*$", ErrorMessage = "Category cannot start with whitespace.")]
     public string Category { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Display label for the card.
-    /// </summary>
     [Required, StringLength(200)]
+    [RegularExpression(@"^\S.*$", ErrorMessage = "Label cannot start with whitespace.")]
     public string Label { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Action identifier (used for routing or command execution).
-    /// </summary>
     [Required, StringLength(50)]
+    [RegularExpression(@"^\S.*$", ErrorMessage = "Action cannot start with whitespace.")]
     public string Action { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Indicates whether the card is enabled.
-    /// </summary>
-    public bool Enabled { get; set; } = false;
+    public bool Enabled { get; set; }
 
-    /// <summary>
-    /// Icon CSS class for the card.
-    /// </summary>
     [Required, StringLength(100)]
-    public string Icon { get; set; } = "bi bi-window";
+    [RegularExpression(@"^\S.*$", ErrorMessage = "Icon cannot start with whitespace.")]
+    public string Icon { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Route path for navigation.
-    /// Must start with '/' and contain only letters, numbers, dashes, underscores, or slashes.
-    /// </summary>
+    // Route path for navigation.
+    // Must start with '/' and contain only letters, numbers, dashes, underscores, or slashes.
     [Required, StringLength(200)]
-    [RegularExpression(@"^\/[a-zA-Z0-9\/\-_]*$",
-        ErrorMessage = "Route must start with '/' and contain only letters, numbers, dashes, underscores, or slashes.")]
+    [RegularExpression(@"^\/[a-zA-Z0-9\/\-_]*$", ErrorMessage = "Route must start with '/' and contain only letters, numbers, dashes, underscores, or slashes.")]
     public string Route { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Permission required to view or use this card.
-    /// </summary>
+    // Permission required to view or use this card.
     [Required, StringLength(200)]
+    [RegularExpression(@"^\S.*$", ErrorMessage = "Owner Permission cannot start with whitespace.")]
     public string OwnerPermission { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Admin-controlled ordering inside each category.
-    /// </summary>
+    // Admin-controlled ordering inside each category.
     [Range(1, 999, ErrorMessage = "Display order must be between 1 and 999.")]
-    public int DisplayOrder { get; set; } = 0;
+    public int DisplayOrder { get; set; } = 1;
+}
+
+// Create Dto
+public sealed record DashboardCreateDto : DashboardBaseDto
+{
+}
+
+// Update Dto
+public sealed record DashboardUpdateDto : DashboardBaseDto
+{
+    [Required]
+    public int Id { get; set; }
+}
+
+// Read Dto
+public sealed record DashboardReadDto
+{
+    public int Id { get; init; }
+    public string Category { get; init; } = string.Empty;
+    public string Label { get; init; } = string.Empty;
+    public string Action { get; init; } = string.Empty;
+    public bool Enabled { get; init; }
+    public string Icon { get; init; } = string.Empty;
+    public string Route { get; init; } = string.Empty;
+    public string OwnerPermission { get; init; } = string.Empty;
+    public int DisplayOrder { get; init; }
 }

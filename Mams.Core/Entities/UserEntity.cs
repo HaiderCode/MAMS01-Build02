@@ -13,139 +13,69 @@ namespace Mams.Core.Entities;
 [Index(nameof(EmailNormalized), IsUnique = true)]
 public class UserEntity
 {
-    /// <summary>
-    /// Primary key identifier for the user.
-    /// </summary>
     [Key]
     public int Id { get; set; }
 
-    /// <summary>
-    /// First name of the user.
-    /// </summary>
     [Required, StringLength(50)]
-    public string FirstName { get; set; } = null!;
+    public string FirstName { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Middle name of the user.
-    /// </summary>
     [Required, StringLength(50)]
-    public string MiddleName { get; set; } = null!;
+    public string MiddleName { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Last name of the user.
-    /// </summary>
     [Required, StringLength(50)]
-    public string LastName { get; set; } = null!;
+    public string LastName { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Password hash (never store plain text).
-    /// </summary>
-    [MaxLength(512)]
-    public string PasswordHash { get; set; } = null!;
+    [Required, MaxLength(512)]
+    public string PasswordHash { get; set; } = string.Empty;
 
-    /// <summary>
-    /// UTC timestamp of last password change.
-    /// </summary>
     public DateTime? PasswordLastChangedUtc { get; set; }
 
-    /// <summary>
-    /// User email address.
-    /// </summary>
-    [Required, StringLength(100), EmailAddress]
-    public string Email { get; set; } = null!;
+    [Required, StringLength(100)]
+    public string Email { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Normalized email for uniqueness checks.
-    /// </summary>
-    [Required, StringLength(100), EmailAddress]
-    public string EmailNormalized { get; set; } = null!;
+    [Required, StringLength(100)]
+    public string EmailNormalized { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Indicates if the user is active (soft delete).
-    /// </summary>
-    public bool ActiveState { get; set; } = false;
+    public bool ActiveState { get; set; }
 
-    /// <summary>
-    /// Indicates if the user has been confirmed by an admin.
-    /// </summary>
-    public bool UserConfirmed { get; set; } = false;
+    public bool UserConfirmed { get; set; }
 
-    /// <summary>
-    /// UTC timestamp when the user was created.
-    /// </summary>
-    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+    public DateTime CreatedAtUtc { get; set; }
 
-    /// <summary>
-    /// Gender of the user (optional).
-    /// </summary>
     [StringLength(25)]
     public string? Gender { get; set; }
 
-    /// <summary>
-    /// Birth date of the user (optional).
-    /// </summary>
     public DateTime? BirthDate { get; set; }
 
-    /// <summary>
-    /// Title prefix (e.g., Mr, Dr).
-    /// </summary>
-    [StringLength(5)]
+    [StringLength(25)]
     public string? Title { get; set; }
 
-    /// <summary>
-    /// Contact phone number.
-    /// </summary>
-    [StringLength(50), Phone]
+    [StringLength(50)]
     public string? PhoneNumber { get; set; }
 
-    /// <summary>
-    /// Position or job title.
-    /// </summary>
     [StringLength(50)]
     public string? Position { get; set; }
 
-    /// <summary>
-    /// Street address.
-    /// </summary>
-    [StringLength(100)]
+    [StringLength(255)]
     public string? Address { get; set; }
 
-    /// <summary>
-    /// City of residence.
-    /// </summary>
     [StringLength(50)]
     public string? City { get; set; }
 
-    /// <summary>
-    /// Region or state.
-    /// </summary>
     [StringLength(50)]
     public string? Region { get; set; }
 
-    /// <summary>
-    /// Postal code.
-    /// </summary>
     [StringLength(50)]
     public string? PostalCode { get; set; }
 
-    /// <summary>
-    /// Country of residence.
-    /// </summary>
     [StringLength(50)]
     public string? Country { get; set; }
 
-    /// <summary>
-    /// Foreign key to the user's role.
-    /// </summary>
-    public int RoleId { get; set; }
+    // Navigation: User Role
+    [Required]
+    public int RoleEntityId { get; set; }
+    public RoleEntity RoleEntity { get; set; } = null!;
 
-    /// <summary>
-    /// Navigation property to the role entity.
-    /// </summary>
-    public RoleEntity Role { get; set; } = null!;
-
-    /// <summary>
-    /// Direct special permissions assigned to the user.
-    /// </summary>
-    public ICollection<UserPermissionEntity> UserPermissions { get; set; } = [];
+    // Navigation: Direct user permissions
+    public ICollection<UserPermissionEntity> UserPermissionEntities { get; set; } = [];
 }

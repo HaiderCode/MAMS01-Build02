@@ -1,10 +1,11 @@
 // DashboardService.cs
-using System.Security.Claims;
 
 using Mams.Core.Constants;
 using Mams.Core.Dtos;
 using Mams.Data.Repositories;
 using Mams.Service.Interfaces;
+
+using System.Security.Claims;
 
 namespace Mams.Service.Services;
 
@@ -14,28 +15,12 @@ namespace Mams.Service.Services;
 /// </summary>
 public class DashboardService(IDashboardRepository repository) : IDashboardService
 {
-    public async Task<DashboardDto?> GetDashboardCardByIdAsync(int id, CancellationToken cancellationToken = default)
-        => await repository.GetByIdAsync(id, cancellationToken);
-
-    public async Task<DashboardDto?> UpdateDashboardCardAsync(ClaimsPrincipal user, DashboardDto updatedCard, CancellationToken cancellationToken = default)
+    public async Task<List<DashboardReadDto>> GetDashboardCardsAsync(ClaimsPrincipal user, CancellationToken cancellationToken = default)
     {
-        if (!IsAuthorized(user)) return null;
-        return await repository.UpdateAsync(updatedCard, cancellationToken);
-    }
-
-    public async Task<DashboardDto?> CreateDashboardCardAsync(ClaimsPrincipal user, DashboardDto newCard, CancellationToken cancellationToken = default)
-    {
-        if (!IsAuthorized(user)) return null;
-        return await repository.AddAsync(newCard, cancellationToken);
-    }
-
-    public async Task<List<DashboardDto>> GetDashboardCardsAsync(ClaimsPrincipal user, CancellationToken cancellationToken = default)
-    {
-        if (user?.Identity is not { IsAuthenticated: true }) return [];
-        if (!user.HasClaim("ActiveState", "true") || !user.HasClaim("UserConfirmed", "true")) return [];
+        if (!IsAuthorized(user)) return [];
 
         // Load all cards from repository
-        List<DashboardDto> all = await repository.GetAllAsync(cancellationToken);
+        List<DashboardReadDto> all = await repository.GetAllAsync(cancellationToken);
 
         // Filter by user permissions
         var permissions = user.Claims
@@ -46,16 +31,41 @@ public class DashboardService(IDashboardRepository repository) : IDashboardServi
         return [.. all.Where(dc => dc.Enabled && permissions.Contains(dc.OwnerPermission))];
     }
 
+    public async Task<DashboardReadDto?> GetDashboardCardByIdAsync(int id, CancellationToken cancellationToken = default)
+        => await repository.GetByIdAsync(id, cancellationToken);
+
+    public async Task<DashboardReadDto?> CreateDashboardCardAsync(ClaimsPrincipal user, DashboardCreateDto newCard, CancellationToken cancellationToken = default)
+    {
+        // If user not authorized to create dashboard card it will return null to be check in UI as not Authorized user
+        if (!IsAuthorizedToManage(user)) return null;
+
+        return await repository.AddAsync(newCard, cancellationToken);
+    }
+
+    // It will return null if user not authorized or update failed due to the entity not found in DB
+    public async Task<DashboardReadDto?> UpdateDashboardCardAsync(ClaimsPrincipal user, DashboardUpdateDto updatedCard, CancellationToken cancellationToken = default)
+    {
+        // If user not authorized to update dashboard card it will return null to be check in UI as not Authorized user
+        if (!IsAuthorizedToManage(user)) return null; 
+        
+        return await repository.UpdateAsync(updatedCard, cancellationToken);
+    }
+
+
     public async Task<bool> DeleteDashboardCardAsync(ClaimsPrincipal user, int id, CancellationToken cancellationToken = default)
     {
-        if (!IsAuthorized(user)) return false;
+        if (!IsAuthorizedToManage(user)) return false;
+
         return await repository.DeleteAsync(id, cancellationToken);
     }
 
     // Authorization helper
     private static bool IsAuthorized(ClaimsPrincipal user) =>
-        user?.Identity is { IsAuthenticated: true }
-        && user.HasClaim("ActiveState", "true")
-        && user.HasClaim("UserConfirmed", "true")
+    user?.Identity is { IsAuthenticated: true }
+    && user.HasClaim("ActiveState", "true")
+    && user.HasClaim("UserConfirmed", "true");
+
+    private static bool IsAuthorizedToManage(ClaimsPrincipal user) =>
+        IsAuthorized(user)
         && user.HasClaim(ClaimTypesConstants.Permission, PermissionsConstants.Settings.ManageDashboard);
 }

@@ -1,7 +1,7 @@
 // BootstrapIconService.cs
-using System.Text.RegularExpressions;
-
 using Mams.Service.Interfaces;
+
+using System.Text.RegularExpressions;
 
 namespace Mams.Service.Services;
 
@@ -22,11 +22,10 @@ public class BootstrapIconService(HttpClient httpClient) : IBootstrapIconService
 
         // Extract all .bi-* classes
         MatchCollection matches = Regex.Matches(css, @"\.bi-([a-z0-9-]+)");
-        _icons = matches
+        _icons = [.. matches
             .Select(m => "bi-" + m.Groups[1].Value)
             .Distinct()
-            .OrderBy(x => x)
-            .ToList();
+            .OrderBy(x => x)];
 
         return _icons;
     }
@@ -35,6 +34,6 @@ public class BootstrapIconService(HttpClient httpClient) : IBootstrapIconService
     public async Task<List<string>> GetIconsChunkAsync(int skip, int take)
     {
         List<string> all = await GetAllIconsAsync();
-        return all.Skip(skip).Take(take).ToList();
+        return [.. all.Skip(skip).Take(take)];
     }
 }

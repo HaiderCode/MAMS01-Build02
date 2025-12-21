@@ -16,7 +16,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Mams.Api\Mams.Api.csproj" />
     <ProjectReference Include="..\Mams.Core\Mams.Core.csproj" />
     <ProjectReference Include="..\Mams.Data\Mams.Data.csproj" />
     <ProjectReference Include="..\Mams.Service\Mams.Service.csproj" />
@@ -27,6 +26,13 @@
     <Folder Include="Components\Pages\Assets\" />
     <Folder Include="Components\Pages\User\" />
     <Folder Include="Components\Shared\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.1">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
   </ItemGroup>
 
 </Project>

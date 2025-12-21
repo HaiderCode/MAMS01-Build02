@@ -1,4 +1,5 @@
 // IAuthService.cs
+
 using Mams.Core.Dtos;
 
 namespace Mams.Service.Interfaces;
@@ -8,13 +9,9 @@ namespace Mams.Service.Interfaces;
 /// </summary>
 public interface IAuthService
 {
-    /// <summary>
-    /// Attempts to sign in a user with the given credentials.
-    /// </summary>
+    // Attempts to sign in a user with the given credentials.
     Task<AuthResultDto> SignInAsync(string email, string password, bool rememberMe = false, CancellationToken cancellationToken = default);
 
-    /// <summary>
-    /// Signs out the current user.
-    /// </summary>
+    // Signs out the current user.
     Task SignOutAsync();
 }

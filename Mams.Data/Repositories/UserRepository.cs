@@ -1,6 +1,6 @@
 // UserRepository.cs
+
 using Mams.Core.Dtos;
-using Mams.Core.Entities;
 
 using Microsoft.EntityFrameworkCore;
 
@@ -11,51 +11,79 @@ namespace Mams.Data.Repositories;
 /// </summary>
 public class UserRepository(MamsDbContext db) : IUserRepository
 {
-    public async Task<UserSummaryDto?> GetByEmailAsync(string normalizedEmail, CancellationToken cancellationToken = default)
+
+    // Retrieves a user summary (basic profile info) by normalized email.
+    public async Task<UserReadDto?> GetByEmailAsync(string normalizedEmail, CancellationToken cancellationToken = default)
     {
-        UserEntity? user = await db.Users
-            .Include(u => u.Role)
+        var user = await db.Users
             .FirstOrDefaultAsync(u => u.EmailNormalized == normalizedEmail, cancellationToken)
             .ConfigureAwait(false);
 
         if (user is null) return null;
 
-        return new UserSummaryDto
+        return new UserReadDto
         {
             Id = user.Id,
+            FirstName = user.FirstName,
+            LastName = user.LastName,
             Email = user.Email,
-            DisplayName = $"{user.FirstName} {user.LastName}".Trim(),
-            RoleName = user.Role.RoleName
+            ActiveState = user.ActiveState,
+            UserConfirmed = user.UserConfirmed,
+            Title = user.Title,
+            Position = user.Position
         };
     }
 
-    public async Task<UserDataDto?> GetFullUserAsync(string normalizedEmail, CancellationToken cancellationToken = default)
+    // Retrieves full user data (including role and permissions) by normalized email.
+    public async Task<UserAuthorizationDto?> GetFullAuthUserAsync(string normalizedEmail, CancellationToken cancellationToken = default)
     {
-        UserEntity? user = await db.Users
-            .Include(u => u.Role)
-                .ThenInclude(r => r.RolePermissions)
-                    .ThenInclude(rp => rp.Permission)
-            .Include(u => u.UserPermissions)
-                .ThenInclude(up => up.Permission)
+        var user = await db.Users
+            .Include(u => u.RoleEntity)
+                .ThenInclude(r => r.RolePermissionEntities)
+                    .ThenInclude(rp => rp.PermissionEntity)
+            .Include(u => u.UserPermissionEntities)
+                .ThenInclude(up => up.PermissionEntity)
             .FirstOrDefaultAsync(u => u.EmailNormalized == normalizedEmail, cancellationToken)
             .ConfigureAwait(false);
 
         if (user is null) return null;
 
-        return new UserDataDto
+        return new UserAuthorizationDto
         {
             Id = user.Id,
-            Email = user.Email,
             FirstName = user.FirstName,
+            MiddleName = user.MiddleName,
             LastName = user.LastName,
-            RoleName = user.Role.RoleName,
+            Email = user.Email,
+            PasswordHash = user.PasswordHash,
             ActiveState = user.ActiveState,
             UserConfirmed = user.UserConfirmed,
-            PasswordHash = user.PasswordHash,
-            Permissions = user.UserPermissions.Select(up => up.Permission.PermissionName)
-                .Concat(user.Role.RolePermissions.Select(rp => rp.Permission.PermissionName))
-                .Where(p => p != null)
-                .ToHashSet()
+            RoleId = user.RoleEntity.Id,
+            Role = new RoleReadDto
+            {
+                Id = user.RoleEntity.Id,
+                RoleName = user.RoleEntity.RoleName,
+                PermissionsReadDto = [.. user.RoleEntity.RolePermissionEntities
+                    .Select(rp => new PermissionReadDto
+                    {
+                        Id = rp.PermissionEntity!.Id,
+                        PermissionName = rp.PermissionEntity.PermissionName
+                    })]
+            },
+
+            RolePermissionsReadDto = [.. user.RoleEntity.RolePermissionEntities
+                .Select(rp => new PermissionReadDto
+                {
+                    Id = rp.PermissionEntity!.Id,
+                    PermissionName = rp.PermissionEntity.PermissionName
+                })],
+
+            DirectPermissionsReadDto = [.. user.UserPermissionEntities
+                .Select(up => new PermissionReadDto
+                {
+                    Id = up.PermissionEntity!.Id,
+                    PermissionName = up.PermissionEntity.PermissionName
+                })]
         };
     }
 }

@@ -17,12 +17,12 @@ namespace Mams.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.0")
+                .HasAnnotation("ProductVersion", "10.0.1")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("MAMS.Core.Entities.DashboardEntity", b =>
+            modelBuilder.Entity("Mams.Core.Entities.DashboardEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -68,10 +68,105 @@ namespace Mams.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Dashboards", (string)null);
+                    b.HasIndex("Label");
+
+                    b.HasIndex("Category", "Action", "OwnerPermission")
+                        .IsUnique();
+
+                    b.ToTable("Dashboards");
                 });
 
-            modelBuilder.Entity("MAMS.Core.Entities.MedicalAssetEntity", b =>
+            modelBuilder.Entity("Mams.Core.Entities.DepartmentEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DepartmentRepresentativeEntityId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DepartmentRepresentativeEntityId");
+
+                    b.ToTable("Departments");
+                });
+
+            modelBuilder.Entity("Mams.Core.Entities.DepartmentRepresentativeEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("DepartmentRole")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("Position")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DepartmentRepresentatives");
+                });
+
+            modelBuilder.Entity("Mams.Core.Entities.LocationEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Block")
+                        .HasMaxLength(25)
+                        .HasColumnType("nvarchar(25)");
+
+                    b.Property<string>("Building")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<int>("DepartmentEntityId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Floor")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Room")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DepartmentEntityId");
+
+                    b.ToTable("Locations");
+                });
+
+            modelBuilder.Entity("Mams.Core.Entities.MedicalAssetEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -89,8 +184,10 @@ namespace Mams.Data.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
-                    b.Property<int>("Category")
-                        .HasColumnType("int");
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<DateTime>("CommissionDate")
                         .HasColumnType("datetime2");
@@ -102,10 +199,15 @@ namespace Mams.Data.Migrations
                     b.Property<DateTime>("InstallationDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("Kind")
-                        .HasColumnType("int");
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<int>("LifeSpan")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LocationEntityId")
                         .HasColumnType("int");
 
                     b.Property<string>("Manufacturer")
@@ -130,7 +232,8 @@ namespace Mams.Data.Migrations
                         .HasColumnType("nvarchar(255)");
 
                     b.Property<string>("Note")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
 
                     b.Property<string>("PartNumber")
                         .IsRequired()
@@ -144,18 +247,23 @@ namespace Mams.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("RegulatoryCertificateNumber")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
 
-                    b.Property<int>("RiskLevel")
-                        .HasColumnType("int");
+                    b.Property<string>("RiskLevel")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("SerialNumber")
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("Type")
                         .HasMaxLength(255)
@@ -163,10 +271,15 @@ namespace Mams.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("MedicalAssets", (string)null);
+                    b.HasIndex("Barcode")
+                        .IsUnique();
+
+                    b.HasIndex("LocationEntityId");
+
+                    b.ToTable("MedicalAssets");
                 });
 
-            modelBuilder.Entity("MAMS.Core.Entities.PermissionEntity", b =>
+            modelBuilder.Entity("Mams.Core.Entities.PermissionEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -184,10 +297,10 @@ namespace Mams.Data.Migrations
                     b.HasIndex("PermissionName")
                         .IsUnique();
 
-                    b.ToTable("Permissions", (string)null);
+                    b.ToTable("Permissions");
                 });
 
-            modelBuilder.Entity("MAMS.Core.Entities.RoleEntity", b =>
+            modelBuilder.Entity("Mams.Core.Entities.RoleEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -205,10 +318,10 @@ namespace Mams.Data.Migrations
                     b.HasIndex("RoleName")
                         .IsUnique();
 
-                    b.ToTable("Roles", (string)null);
+                    b.ToTable("Roles");
                 });
 
-            modelBuilder.Entity("MAMS.Core.Entities.RolePermissionEntity", b =>
+            modelBuilder.Entity("Mams.Core.Entities.RolePermissionEntity", b =>
                 {
                     b.Property<int>("RoleId")
                         .HasColumnType("int");
@@ -220,10 +333,10 @@ namespace Mams.Data.Migrations
 
                     b.HasIndex("PermissionId");
 
-                    b.ToTable("RolePermissions", (string)null);
+                    b.ToTable("RolePermissions");
                 });
 
-            modelBuilder.Entity("MAMS.Core.Entities.UserEntity", b =>
+            modelBuilder.Entity("Mams.Core.Entities.UserEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -235,8 +348,8 @@ namespace Mams.Data.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("Address")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
 
                     b.Property<DateTime?>("BirthDate")
                         .HasColumnType("datetime2");
@@ -305,12 +418,12 @@ namespace Mams.Data.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<int>("RoleId")
+                    b.Property<int>("RoleEntityId")
                         .HasColumnType("int");
 
                     b.Property<string>("Title")
-                        .HasMaxLength(5)
-                        .HasColumnType("nvarchar(5)");
+                        .HasMaxLength(25)
+                        .HasColumnType("nvarchar(25)");
 
                     b.Property<bool>("UserConfirmed")
                         .HasColumnType("bit");
@@ -320,92 +433,140 @@ namespace Mams.Data.Migrations
                     b.HasIndex("EmailNormalized")
                         .IsUnique();
 
-                    b.HasIndex("RoleId");
+                    b.HasIndex("RoleEntityId");
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("MAMS.Core.Entities.UserPermissionEntity", b =>
+            modelBuilder.Entity("Mams.Core.Entities.UserPermissionEntity", b =>
                 {
-                    b.Property<int>("UserId")
+                    b.Property<int>("UserEntityId")
                         .HasColumnType("int");
 
-                    b.Property<int>("PermissionId")
+                    b.Property<int>("PermissionEntityId")
                         .HasColumnType("int");
 
-                    b.HasKey("UserId", "PermissionId");
+                    b.HasKey("UserEntityId", "PermissionEntityId");
 
-                    b.HasIndex("PermissionId");
+                    b.HasIndex("PermissionEntityId");
 
-                    b.ToTable("UserPermissions", (string)null);
+                    b.ToTable("UserPermissions");
                 });
 
-            modelBuilder.Entity("MAMS.Core.Entities.RolePermissionEntity", b =>
+            modelBuilder.Entity("Mams.Core.Entities.DepartmentEntity", b =>
                 {
-                    b.HasOne("MAMS.Core.Entities.PermissionEntity", "Permission")
-                        .WithMany("RolePermissions")
+                    b.HasOne("Mams.Core.Entities.DepartmentRepresentativeEntity", "DepartmentRepresentativeEntity")
+                        .WithMany("DepartmentEntities")
+                        .HasForeignKey("DepartmentRepresentativeEntityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("DepartmentRepresentativeEntity");
+                });
+
+            modelBuilder.Entity("Mams.Core.Entities.LocationEntity", b =>
+                {
+                    b.HasOne("Mams.Core.Entities.DepartmentEntity", "DepartmentEntity")
+                        .WithMany("LocationEntities")
+                        .HasForeignKey("DepartmentEntityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("DepartmentEntity");
+                });
+
+            modelBuilder.Entity("Mams.Core.Entities.MedicalAssetEntity", b =>
+                {
+                    b.HasOne("Mams.Core.Entities.LocationEntity", "LocationEntity")
+                        .WithMany("MedicalAssetEntities")
+                        .HasForeignKey("LocationEntityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("LocationEntity");
+                });
+
+            modelBuilder.Entity("Mams.Core.Entities.RolePermissionEntity", b =>
+                {
+                    b.HasOne("Mams.Core.Entities.PermissionEntity", "PermissionEntity")
+                        .WithMany("RolePermissionEntities")
                         .HasForeignKey("PermissionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("MAMS.Core.Entities.RoleEntity", "Role")
-                        .WithMany("RolePermissions")
+                    b.HasOne("Mams.Core.Entities.RoleEntity", "RoleEntity")
+                        .WithMany("RolePermissionEntities")
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Permission");
+                    b.Navigation("PermissionEntity");
 
-                    b.Navigation("Role");
+                    b.Navigation("RoleEntity");
                 });
 
-            modelBuilder.Entity("MAMS.Core.Entities.UserEntity", b =>
+            modelBuilder.Entity("Mams.Core.Entities.UserEntity", b =>
                 {
-                    b.HasOne("MAMS.Core.Entities.RoleEntity", "Role")
-                        .WithMany("Users")
-                        .HasForeignKey("RoleId")
+                    b.HasOne("Mams.Core.Entities.RoleEntity", "RoleEntity")
+                        .WithMany("UserEntities")
+                        .HasForeignKey("RoleEntityId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Role");
+                    b.Navigation("RoleEntity");
                 });
 
-            modelBuilder.Entity("MAMS.Core.Entities.UserPermissionEntity", b =>
+            modelBuilder.Entity("Mams.Core.Entities.UserPermissionEntity", b =>
                 {
-                    b.HasOne("MAMS.Core.Entities.PermissionEntity", "Permission")
-                        .WithMany("UserPermissions")
-                        .HasForeignKey("PermissionId")
+                    b.HasOne("Mams.Core.Entities.PermissionEntity", "PermissionEntity")
+                        .WithMany("UserPermissionEntities")
+                        .HasForeignKey("PermissionEntityId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("MAMS.Core.Entities.UserEntity", "User")
-                        .WithMany("UserPermissions")
-                        .HasForeignKey("UserId")
+                    b.HasOne("Mams.Core.Entities.UserEntity", "UserEntity")
+                        .WithMany("UserPermissionEntities")
+                        .HasForeignKey("UserEntityId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Permission");
+                    b.Navigation("PermissionEntity");
 
-                    b.Navigation("User");
+                    b.Navigation("UserEntity");
                 });
 
-            modelBuilder.Entity("MAMS.Core.Entities.PermissionEntity", b =>
+            modelBuilder.Entity("Mams.Core.Entities.DepartmentEntity", b =>
                 {
-                    b.Navigation("RolePermissions");
-
-                    b.Navigation("UserPermissions");
+                    b.Navigation("LocationEntities");
                 });
 
-            modelBuilder.Entity("MAMS.Core.Entities.RoleEntity", b =>
+            modelBuilder.Entity("Mams.Core.Entities.DepartmentRepresentativeEntity", b =>
                 {
-                    b.Navigation("RolePermissions");
-
-                    b.Navigation("Users");
+                    b.Navigation("DepartmentEntities");
                 });
 
-            modelBuilder.Entity("MAMS.Core.Entities.UserEntity", b =>
+            modelBuilder.Entity("Mams.Core.Entities.LocationEntity", b =>
                 {
-                    b.Navigation("UserPermissions");
+                    b.Navigation("MedicalAssetEntities");
+                });
+
+            modelBuilder.Entity("Mams.Core.Entities.PermissionEntity", b =>
+                {
+                    b.Navigation("RolePermissionEntities");
+
+                    b.Navigation("UserPermissionEntities");
+                });
+
+            modelBuilder.Entity("Mams.Core.Entities.RoleEntity", b =>
+                {
+                    b.Navigation("RolePermissionEntities");
+
+                    b.Navigation("UserEntities");
+                });
+
+            modelBuilder.Entity("Mams.Core.Entities.UserEntity", b =>
+                {
+                    b.Navigation("UserPermissionEntities");
                 });
 #pragma warning restore 612, 618
         }

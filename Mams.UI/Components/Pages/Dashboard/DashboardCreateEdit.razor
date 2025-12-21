@@ -3,7 +3,12 @@
 @page "/settings/dashboard/edit/{id:int}"
 @attribute [Authorize(Policy = PermissionsConstants.Settings.ManageDashboard)]
 
+@using System.Globalization
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Forms
+@using Mams.Core.Constants
 @using Mams.Core.Dtos
+
 @inject IDashboardService DashboardService
 @inject AuthenticationStateProvider AuthStateProvider
 @inject NavigationManager Nav
@@ -30,47 +35,47 @@
                 <!-- Category -->
                 <div class="mb-3">
                     <label class="form-label">Category</label>
-                    <InputSelect @bind-Value="newCard.Category" class="form-select">
+                    <InputSelect @bind-Value="Card.Category" class="form-select">
                         <option value="">-- Select category --</option>
                         @foreach (string category in Categories)
                         {
                             <option value="@category">@ToTitle(category)</option>
                         }
                     </InputSelect>
-                    <ValidationMessage For="@(() => newCard.Category)" />
+                    <ValidationMessage For="@(() => Card.Category)" />
                 </div>
 
                 <!-- Label -->
                 <div class="mb-3">
                     <label class="form-label">Label</label>
-                    <InputSelect @bind-Value="newCard.Label" class="form-select">
+                    <InputSelect @bind-Value="Card.Label" class="form-select">
                         <option value="">-- Select label --</option>
                         @foreach (string label in Labels)
                         {
                             <option value="@label">@ToTitle(label)</option>
                         }
                     </InputSelect>
-                    <ValidationMessage For="@(() => newCard.Label)" />
+                    <ValidationMessage For="@(() => Card.Label)" />
                 </div>
 
                 <!-- Action -->
                 <div class="mb-3">
                     <label class="form-label">Action</label>
-                    <InputSelect @bind-Value="newCard.Action" class="form-select">
+                    <InputSelect @bind-Value="Card.Action" class="form-select">
                         <option value="">-- Select action --</option>
                         @foreach (string action in Actions)
                         {
                             <option value="@action">@ToTitle(action)</option>
                         }
                     </InputSelect>
-                    <ValidationMessage For="@(() => newCard.Action)" />
+                    <ValidationMessage For="@(() => Card.Action)" />
                 </div>
 
                 <!-- Icon -->
                 <div class="mb-3">
                     <label class="form-label">Icon</label>
                     <div class="input-group">
-                        <InputSelect @bind-Value="newCard.Icon" class="form-select">
+                        <InputSelect @bind-Value="Card.Icon" class="form-select">
                             <option value="">-- Select icon --</option>
                             @foreach (string icon in BootstrapIcons)
                             {
@@ -78,39 +83,39 @@
                             }
                         </InputSelect>
                         <span class="input-group-text">
-                            <i class="@newCard.Icon"></i>
+                            <i class="@Card.Icon"></i>
                         </span>
                     </div>
                     <button class="btn btn-sm btn-outline-secondary mt-2" @onclick="LoadMoreIcons">Load more icons</button>
-                    <ValidationMessage For="@(() => newCard.Icon)" />
+                    <ValidationMessage For="@(() => Card.Icon)" />
                 </div>
 
                 <!-- Route -->
                 <div class="mb-3">
                     <label class="form-label">Route</label>
-                    <InputText @bind-Value="newCard.Route" class="form-control" placeholder="/reports/sales" />
-                    <ValidationMessage For="@(() => newCard.Route)" />
+                    <InputText @bind-Value="Card.Route" class="form-control" placeholder="/reports/sales" />
+                    <ValidationMessage For="@(() => Card.Route)" />
                 </div>
 
                 <!-- Owner Permission -->
                 <div class="mb-3">
                     <label class="form-label">Owner permission</label>
-                    <InputSelect @bind-Value="newCard.OwnerPermission" class="form-select">
+                    <InputSelect @bind-Value="Card.OwnerPermission" class="form-select">
                         <option value="">-- Select permission --</option>
                         @foreach (string perm in OwnerPermissions)
                         {
                             <option value="@perm">@perm</option>
                         }
                     </InputSelect>
-                    <ValidationMessage For="@(() => newCard.OwnerPermission)" />
+                    <ValidationMessage For="@(() => Card.OwnerPermission)" />
                 </div>
 
                 <!-- Display Order -->
                 <div class="mb-4">
                     <label class="form-label">Display order</label>
-                    <InputNumber @bind-Value="newCard.DisplayOrder" class="form-control" />
+                    <InputNumber @bind-Value="Card.DisplayOrder" class="form-control" />
                     <small class="text-muted">Lower numbers appear first within the same category.</small>
-                    <ValidationMessage For="@(() => newCard.DisplayOrder)" />
+                    <ValidationMessage For="@(() => Card.DisplayOrder)" />
                 </div>
 
                 <div class="d-flex gap-2">
@@ -128,12 +133,10 @@
 </div>
 
 @code {
-    // Optional id parameter determines edit mode.
     [Parameter] public int? id { get; set; }
-
     private bool IsEditMode => id.HasValue;
 
-    private DashboardDto newCard = new();
+    private DashboardBaseDto Card = null!;
     private EditContext? editContext;
 
     private List<string> Categories = DashboardConstants.GetAllDashboardCategories().ToList();
@@ -147,15 +150,25 @@
 
     private string? errorMessage;
 
-    // Initialize form with existing card if edit mode, otherwise create new DTO.
     protected override async Task OnInitializedAsync()
     {
         if (IsEditMode)
         {
-            DashboardDto? existing = await DashboardService.GetDashboardCardByIdAsync(id!.Value);
+            var existing = await DashboardService.GetDashboardCardByIdAsync(id!.Value);
             if (existing is not null)
             {
-                newCard = existing;
+                Card = new DashboardUpdateDto
+                {
+                    Id = existing.Id,
+                    Enabled = existing.Enabled,
+                    Category = existing.Category,
+                    Label = existing.Label,
+                    Action = existing.Action,
+                    Icon = existing.Icon,
+                    Route = existing.Route,
+                    OwnerPermission = existing.OwnerPermission,
+                    DisplayOrder = existing.DisplayOrder
+                };
             }
             else
             {
@@ -165,7 +178,7 @@
         }
         else
         {
-            newCard = new DashboardDto
+            Card = new DashboardCreateDto
             {
                 Enabled = true,
                 Category = "",
@@ -178,13 +191,13 @@
             };
         }
 
-        editContext = new EditContext(newCard);
+        editContext = new EditContext(Card);
         await LoadMoreIcons();
     }
 
     private async Task LoadMoreIcons()
     {
-        List<string> chunk = await IconService.GetIconsChunkAsync(loadedCount, chunkSize);
+        var chunk = await IconService.GetIconsChunkAsync(loadedCount, chunkSize);
         BootstrapIcons.AddRange(chunk);
         loadedCount += chunkSize;
     }
@@ -195,14 +208,14 @@
         var authState = await AuthStateProvider.GetAuthenticationStateAsync();
         var user = authState.User;
 
-        DashboardDto? result;
+        DashboardReadDto? result;
         if (IsEditMode)
         {
-            result = await DashboardService.UpdateDashboardCardAsync(user, newCard);
+            result = await DashboardService.UpdateDashboardCardAsync(user, (DashboardUpdateDto)Card);
         }
         else
         {
-            result = await DashboardService.CreateDashboardCardAsync(user, newCard);
+            result = await DashboardService.CreateDashboardCardAsync(user, (DashboardCreateDto)Card);
         }
 
         if (result is null)
