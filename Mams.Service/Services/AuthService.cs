@@ -18,6 +18,9 @@ namespace Mams.Service.Services;
 /// </summary>
 public class AuthService(IUserRepository userRepository, IHttpContextAccessor httpContextAccessor, IPasswordHasherService passwordHasher) : IAuthService
 {
+    /// <summary>
+    /// Attempts to sign in a user with the provided credentials and issues a cookie.
+    /// </summary>
     public async Task<AuthResultDto> SignInAsync(string email, string password, bool rememberMe = false, CancellationToken cancellationToken = default)
     {
         var normalizedEmail = email.ToUpperInvariant();
@@ -56,16 +59,22 @@ public class AuthService(IUserRepository userRepository, IHttpContextAccessor ht
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new(ClaimTypes.Name, $"{user.FirstName} {user.LastName}".Trim()),
             new(ClaimTypes.Email, user.Email),
-            new(ClaimTypes.Role, user.Role.RoleName),
             new("ActiveState", user.ActiveState.ToString().ToLowerInvariant()),
             new("UserConfirmed", user.UserConfirmed.ToString().ToLowerInvariant())
         };
 
+        if (user.Role is not null)
+        {
+            claims.Add(new Claim(ClaimTypes.Role, user.Role.RoleName));
+        }
+
         // Merge role-based and direct permissions, then deduplicate
-        var allPermissions = user.RolePermissionsReadDto
-            .Select(p => p.PermissionName)
-            .Concat(user.DirectPermissionsReadDto
-            .Select(p => p.PermissionName))
+        var rolePerms = user.RolePermissionsReadDto ?? new List<PermissionReadDto>();
+        var directPerms = user.DirectPermissionsReadDto ?? new List<PermissionReadDto>();
+
+        var allPermissions = rolePerms.Select(p => p.PermissionName)
+            .Concat(directPerms.Select(p => p.PermissionName))
+            .Where(x => !string.IsNullOrWhiteSpace(x))
             .Distinct();
 
         foreach (var permName in allPermissions)
@@ -82,10 +91,11 @@ public class AuthService(IUserRepository userRepository, IHttpContextAccessor ht
             ExpiresUtc = DateTimeOffset.UtcNow.AddMinutes(rememberMe ? 1440 : 60)
         };
 
+        // Sign in the user
         await httpContextAccessor.HttpContext!.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
             principal,
-            authProps).ConfigureAwait(false);
+            authProps);
 
         return new AuthResultDto
         {
@@ -102,8 +112,11 @@ public class AuthService(IUserRepository userRepository, IHttpContextAccessor ht
         };
     }
 
+    /// <summary>
+    /// Signs out the current user.
+    /// </summary>
     public async Task SignOutAsync()
     {
-        await httpContextAccessor.HttpContext!.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme).ConfigureAwait(false);
+        await httpContextAccessor.HttpContext!.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
     }
 }

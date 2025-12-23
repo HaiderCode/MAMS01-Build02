@@ -31,7 +31,7 @@ public sealed record LoginRequestDto
     [Required, EmailAddress, StringLength(100)]
     public string Email { get; init; } = string.Empty;
 
-    [Required, StringLength(12, MinimumLength = 8)]
+    [Required, StringLength(64, MinimumLength = 10)]
     public string Password { get; init; } = string.Empty;
 
     public bool RememberMe { get; init; }
@@ -40,13 +40,13 @@ public sealed record LoginRequestDto
 // Request payload used by the change password endpoint and EditForm binding.
 public sealed record ChangePasswordRequestDto
 {
-    [Required, StringLength(12, MinimumLength = 8)]
+    [Required, StringLength(64, MinimumLength = 10)]
     public string CurrentPassword { get; init; } = string.Empty;
 
-    [Required, StringLength(12, MinimumLength = 8)]
+    [Required, StringLength(64, MinimumLength = 10)]
     public string NewPassword { get; init; } = string.Empty;
 
-    [Required, StringLength(12, MinimumLength = 8), Compare(nameof(NewPassword), ErrorMessage = "Password mismatch!")]
+    [Required, StringLength(64, MinimumLength = 10), Compare(nameof(NewPassword), ErrorMessage = "Password mismatch!")]
     public string ConfirmNewPassword { get; init; } = string.Empty;
 
     public DateTime? PasswordLastChangedUtc { get; set; }

@@ -45,10 +45,10 @@ public sealed record LocationReadDto
     public string Room { get; init; } = string.Empty;
 
     // Navigation: a location can host one department
-    public int DepartmentReadDtoId { get; init; }
-    public DepartmentReadDto? DepartmentReadDto { get; init; }
+    public int DepartmentId { get; init; }
+    public DepartmentReadDto? Department { get; init; }
 
     // Navigation: a location can host multiple medical assets
-    public IReadOnlyCollection<MedicalAssetReadDto> MedicalAssetsReadDto { get; init; } = [];
+    public IReadOnlyCollection<MedicalAssetReadDto> MedicalAssets { get; init; } = [];
 
 }

@@ -4,7 +4,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Mams.Core.Dtos;
 
-
 // Base record
 public record DepartmentRepresentativeBaseDto
 {
@@ -38,5 +37,5 @@ public sealed record DepartmentRepresentativeReadDto
     public string FullName { get; init; } = string.Empty;
     public string? Position { get; init; }
     public string? DepartmentRole { get; init; }
-    public IReadOnlyCollection<DepartmentReadDto> DepartmentReads { get; init; } = [];
+    public IReadOnlyCollection<DepartmentReadDto> Departments { get; init; } = [];
 }

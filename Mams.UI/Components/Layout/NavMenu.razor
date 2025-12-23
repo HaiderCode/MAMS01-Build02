@@ -1,5 +1,6 @@
 @* NavMenu.razor *@
 @using Microsoft.AspNetCore.Components.Authorization
+@implements IDisposable
 @inject AuthenticationStateProvider AuthStateProvider
 
 <nav class="navbar navbar-expand-lg navbar-light bg-light shadow fixed-top">
@@ -85,13 +86,41 @@
 
     protected override async Task OnInitializedAsync()
     {
+        // initialize
         var authState = await AuthStateProvider.GetAuthenticationStateAsync();
-        var user = authState.User;
+        UpdateFromClaims(authState.User);
 
+        // subscribe for future changes so UI updates automatically
+        AuthStateProvider.AuthenticationStateChanged += OnAuthenticationStateChanged;
+    }
+
+    private void OnAuthenticationStateChanged(Task<AuthenticationState> task)
+    {
+        // Fire-and-forget safe update on UI thread
+        _ = InvokeAsync(async () =>
+        {
+            var authState = await task;
+            UpdateFromClaims(authState.User);
+            StateHasChanged();
+        });
+    }
+
+    private void UpdateFromClaims(System.Security.Claims.ClaimsPrincipal user)
+    {
         if (user.Identity is { IsAuthenticated: true })
         {
             isAuthenticated = true;
             userName = user.Identity?.Name ?? "User";
         }
+        else
+        {
+            isAuthenticated = false;
+            userName = null;
+        }
+    }
+
+    public void Dispose()
+    {
+        AuthStateProvider.AuthenticationStateChanged -= OnAuthenticationStateChanged;
     }
 }

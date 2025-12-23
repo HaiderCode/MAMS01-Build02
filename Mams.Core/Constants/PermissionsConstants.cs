@@ -1,9 +1,9 @@
 // PermissionsConstants.cs
+
 namespace Mams.Core.Constants;
 
 /// <summary>
 /// Fine-grained permissions used in authorization policies.
-/// Organized by feature area.
 /// </summary>
 public static class PermissionsConstants
 {
@@ -26,27 +26,27 @@ public static class PermissionsConstants
 
     public static class Settings
     {
-        public const string ManageEmail = "settings.manageEmail";
-        public const string ManageLicensing = "settings.manageLicensing";
-        public const string ManageDashboard = "settings.manageDashboard";
+        public const string Email = "settings.email";
+        public const string Licensing = "settings.licensing";
+        public const string Dashboard = "settings.dashboard";
     }
 
     /// <summary>Returns all defined permissions.</summary>
     public static IReadOnlyList<string> GetAll() =>
-    [
-        Users.UserView,
-        Users.UserCreate,
-        Users.UserEdit,
-        Users.UserDelete,
+        [
+            Users.UserView,
+            Users.UserCreate,
+            Users.UserEdit,
+            Users.UserDelete,
 
-        Reports.ReportView,
-        Reports.ReportCreate,
-        Reports.ReportEdit,
-        Reports.ReportDelete,
-        Reports.ReportExport,
+            Reports.ReportView,
+            Reports.ReportCreate,
+            Reports.ReportEdit,
+            Reports.ReportDelete,
+            Reports.ReportExport,
 
-        Settings.ManageEmail,
-        Settings.ManageLicensing,
-        Settings.ManageDashboard,
-    ];
+            Settings.Email,
+            Settings.Licensing,
+            Settings.Dashboard,
+        ];
 }

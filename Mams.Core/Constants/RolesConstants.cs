@@ -1,4 +1,5 @@
 // RolesConstants.cs
+
 namespace Mams.Core.Constants;
 
 /// <summary>
@@ -6,20 +7,20 @@ namespace Mams.Core.Constants;
 /// </summary>
 public static class RolesConstants
 {
-    /// <summary>Administrator role with full access.</summary>
+    // Administrator role with full access
     public const string Admin = "admin";
 
-    /// <summary>Super user role with elevated privileges.</summary>
+    // Super user role with elevated privileges
     public const string SuperUser = "superUser";
 
-    /// <summary>Standard user role.</summary>
+    // Standard user role
     public const string User = "user";
 
-    /// <summary>Returns all system roles.</summary>
+    // Returns all system roles
     public static IReadOnlyList<string> GetAll() =>
-    [
-        Admin,
-        SuperUser,
-        User,
-    ];
+        [
+            Admin,
+            SuperUser,
+            User,
+        ];
 }

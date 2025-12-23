@@ -1,8 +1,9 @@
 ﻿@* DashboardDelete.razor *@
 @page "/settings/dashboard/delete/{id:int}"
-@attribute [Authorize(Policy = PermissionsConstants.Settings.ManageDashboard)]
+@attribute [Authorize(Policy = PermissionsConstants.Settings.Dashboard)]
 
 @using Mams.Core.Dtos
+@using Mams.Core.Results
 @inject IDashboardService DashboardService
 @inject AuthenticationStateProvider AuthStateProvider
 @inject NavigationManager Nav
@@ -19,7 +20,7 @@
                 <div class="alert alert-danger">@errorMessage</div>
             }
 
-            @if (cardToDelete is null)
+            @if (cardToDelete is null && string.IsNullOrEmpty(errorMessage))
             {
                 <div class="alert alert-warning">Card not found.</div>
             }
@@ -30,7 +31,7 @@
                     Back to Dashboard
                 </button>
             }
-            else
+            else if (cardToDelete is not null)
             {
                 <div class="card shadow-sm mb-4">
                     <div class="card-body">
@@ -62,36 +63,56 @@
 </div>
 
 @code {
-    // Id of the dashboard card to delete.
     [Parameter] public int id { get; set; }
 
     private DashboardReadDto? cardToDelete;
     private bool deleted = false;
     private string? errorMessage;
 
-    // Load the card to delete on initialization.
     protected override async Task OnInitializedAsync()
     {
-        cardToDelete = await DashboardService.GetDashboardCardByIdAsync(id);
+        try
+        {
+            var result = await DashboardService.GetDashboardCardByIdAsync(id);
+            if (result.Success && result.Data is not null)
+            {
+                cardToDelete = result.Data;
+            }
+            else
+            {
+                errorMessage = string.Join("; ", result.Errors);
+            }
+        }
+        catch (Exception)
+        {
+            errorMessage = "An unexpected error occurred while loading the dashboard card.";
+            // Optionally log ex
+        }
     }
 
-    // Confirm deletion with authorization check.
     private async Task DeleteConfirmed()
     {
-        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
-        var user = authState.User;
+        try
+        {
+            var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
 
-        bool success = await DashboardService.DeleteDashboardCardAsync(user, id);
-        if (success)
-        {
-            deleted = true;
+            var result = await DashboardService.DeleteDashboardCardAsync(user, id);
+            if (result.Success && result.Data)
+            {
+                deleted = true;
+            }
+            else
+            {
+                errorMessage = string.Join("; ", result.Errors);
+            }
         }
-        else
+        catch (Exception )
         {
-            errorMessage = "Delete failed. You may not have permission.";
+            errorMessage = "An unexpected error occurred while deleting the dashboard card.";
+            // Optionally log ex
         }
     }
 
-    // Cancel and return to dashboard.
     private void Cancel() => Nav.NavigateTo("/user/dashboard", forceLoad: true);
 }

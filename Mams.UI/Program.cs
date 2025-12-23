@@ -13,11 +13,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Mams.UI;
 
+/// <summary>
+/// Application entry point and host configuration.
+/// </summary>
 public static class Program
 {
     public static void Main(string[] args)
     {
-        WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+        var builder = WebApplication.CreateBuilder(args);
 
         // Blazor + Razor Components
         builder.Services.AddRazorComponents()
@@ -33,6 +36,13 @@ public static class Program
         // Hosted services (startup tasks)
         builder.Services.AddHostedService<DatabaseInitializerService>();
 
+        // Antiforgery: register service so server can validate tokens in controllers/actions.
+        builder.Services.AddAntiforgery(options =>
+        {
+            options.HeaderName = "X-CSRF-TOKEN";
+            options.Cookie.SameSite = SameSiteMode.Lax;
+        });
+
         // Authentication & Authorization (cookie-based)
         builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(options =>
@@ -43,13 +53,14 @@ public static class Program
                 options.AccessDeniedPath = "/";
                 options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
                 options.SlidingExpiration = true;
-                options.Cookie.SameSite = SameSiteMode.Lax; // internal deployment safe
+                options.Cookie.SameSite = SameSiteMode.Lax;
+                // For local development you may set SecurePolicy based on environment.
                 options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
             });
 
         // Authorization policies (permissions)
-        AuthorizationBuilder authBuilder = builder.Services.AddAuthorizationBuilder();
-        foreach (string permission in PermissionsConstants.GetAll())
+        var authBuilder = builder.Services.AddAuthorizationBuilder();
+        foreach (var permission in PermissionsConstants.GetAll())
         {
             authBuilder.AddPolicy(permission, policy =>
             {
@@ -66,7 +77,7 @@ public static class Program
         builder.Services.AddScoped<IDashboardService, DashboardService>();
         builder.Services.AddHttpClient<IBootstrapIconService, BootstrapIconService>();
 
-        WebApplication app = builder.Build();
+        var app = builder.Build();
 
         // Middleware pipeline
         if (!app.Environment.IsDevelopment())
@@ -77,11 +88,13 @@ public static class Program
 
         app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
         app.UseHttpsRedirection();
-        app.UseAntiforgery();
 
         // Authentication + Authorization
         app.UseAuthentication();
         app.UseAuthorization();
+
+        // Antiforgery middleware is required when endpoints/components carry antiforgery metadata.
+        app.UseAntiforgery();
 
         // Static assets
         app.MapStaticAssets();

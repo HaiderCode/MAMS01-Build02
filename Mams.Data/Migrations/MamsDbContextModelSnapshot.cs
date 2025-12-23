@@ -458,7 +458,7 @@ namespace Mams.Data.Migrations
                     b.HasOne("Mams.Core.Entities.DepartmentRepresentativeEntity", "DepartmentRepresentativeEntity")
                         .WithMany("DepartmentEntities")
                         .HasForeignKey("DepartmentRepresentativeEntityId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("DepartmentRepresentativeEntity");

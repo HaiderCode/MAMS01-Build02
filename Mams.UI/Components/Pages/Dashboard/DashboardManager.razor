@@ -1,8 +1,10 @@
 @* DashboardManager.razor *@
 @page "/settings/dashboard/manage/{mode}"
-@attribute [Authorize(Policy = PermissionsConstants.Settings.ManageDashboard)]
+@attribute [Authorize(Policy = PermissionsConstants.Settings.Dashboard)]
 
+@using System.Globalization
 @using Mams.Core.Dtos
+@using Mams.Core.Results
 @inject IDashboardService DashboardService
 @inject AuthenticationStateProvider AuthStateProvider
 @inject NavigationManager Nav
@@ -22,7 +24,11 @@
                        @bind:event="oninput" />
             </div>
 
-            @if (dashboards == null)
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="alert alert-danger">@errorMessage</div>
+            }
+            else if (dashboards == null)
             {
                 <div class="alert alert-info">Loading dashboard cards...</div>
             }
@@ -89,6 +95,7 @@
 
     private List<DashboardReadDto>? dashboards;
     private string searchTerm = string.Empty;
+    private string? errorMessage;
 
     private IEnumerable<DashboardReadDto> FilteredDashboards =>
         string.IsNullOrWhiteSpace(searchTerm)
@@ -100,9 +107,27 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
-        var user = authState.User;
+        try
+        {
+            var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
 
-        dashboards = await DashboardService.GetDashboardCardsAsync(user);
+            var result = await DashboardService.GetDashboardCardsAsync(user);
+
+            if (result.Success && result.Data is not null)
+            {
+                dashboards = result.Data;
+            }
+            else
+            {
+                errorMessage = string.Join("; ", result.Errors);
+                dashboards = new List<DashboardReadDto>(); // keep UI consistent
+            }
+        }
+        catch (Exception )
+        {
+            errorMessage = "An unexpected error occurred while loading dashboard cards.";
+            // Optionally log ex
+        }
     }
 }

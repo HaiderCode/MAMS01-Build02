@@ -1,4 +1,5 @@
 // ClaimTypesConstants.cs
+
 namespace Mams.Core.Constants;
 
 /// <summary>
@@ -7,8 +8,5 @@ namespace Mams.Core.Constants;
 /// </summary>
 public static class ClaimTypesConstants
 {
-    /// <summary>
-    /// Claim type key for permissions.
-    /// </summary>
     public const string Permission = "permission";
 }

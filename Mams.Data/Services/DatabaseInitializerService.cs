@@ -57,9 +57,9 @@ public sealed class DatabaseInitializerService(IServiceProvider serviceProvider)
                 PermissionsConstants.Reports.ReportEdit,
                 PermissionsConstants.Reports.ReportDelete,
                 PermissionsConstants.Reports.ReportExport,
-                PermissionsConstants.Settings.ManageLicensing,
-                PermissionsConstants.Settings.ManageEmail,
-                PermissionsConstants.Settings.ManageDashboard
+                PermissionsConstants.Settings.Licensing,
+                PermissionsConstants.Settings.Email,
+                PermissionsConstants.Settings.Dashboard
             ], cancellationToken);
 
             await EnsureRolePermissionsAsync(db, RolesConstants.SuperUser,
@@ -102,7 +102,7 @@ public sealed class DatabaseInitializerService(IServiceProvider serviceProvider)
                     Enabled = true,
                     Icon = "bi bi-speedometer2",
                     Route = "/settings/dashboard/create",
-                    OwnerPermission = PermissionsConstants.Settings.ManageDashboard,
+                    OwnerPermission = PermissionsConstants.Settings.Dashboard,
                     DisplayOrder = 1
                 }, cancellationToken);
 

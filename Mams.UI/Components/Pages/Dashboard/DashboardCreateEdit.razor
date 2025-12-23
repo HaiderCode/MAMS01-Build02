@@ -1,9 +1,10 @@
 ﻿@* DashboardCreateEdit.razor *@
 @page "/settings/dashboard/create"
 @page "/settings/dashboard/edit/{id:int}"
-@attribute [Authorize(Policy = PermissionsConstants.Settings.ManageDashboard)]
+@attribute [Authorize(Policy = PermissionsConstants.Settings.Dashboard)]
 
 @using System.Globalization
+@using Mams.Core.Results
 @using Microsoft.AspNetCore.Components
 @using Microsoft.AspNetCore.Components.Forms
 @using Mams.Core.Constants
@@ -152,81 +153,103 @@
 
     protected override async Task OnInitializedAsync()
     {
-        if (IsEditMode)
+        try
         {
-            var existing = await DashboardService.GetDashboardCardByIdAsync(id!.Value);
-            if (existing is not null)
+            if (IsEditMode)
             {
-                Card = new DashboardUpdateDto
+                var existingResult = await DashboardService.GetDashboardCardByIdAsync(id!.Value);
+                if (existingResult.Success && existingResult.Data is not null)
                 {
-                    Id = existing.Id,
-                    Enabled = existing.Enabled,
-                    Category = existing.Category,
-                    Label = existing.Label,
-                    Action = existing.Action,
-                    Icon = existing.Icon,
-                    Route = existing.Route,
-                    OwnerPermission = existing.OwnerPermission,
-                    DisplayOrder = existing.DisplayOrder
-                };
+                    Card = new DashboardUpdateDto
+                    {
+                        Id = existingResult.Data.Id,
+                        Enabled = existingResult.Data.Enabled,
+                        Category = existingResult.Data.Category,
+                        Label = existingResult.Data.Label,
+                        Action = existingResult.Data.Action,
+                        Icon = existingResult.Data.Icon,
+                        Route = existingResult.Data.Route,
+                        OwnerPermission = existingResult.Data.OwnerPermission,
+                        DisplayOrder = existingResult.Data.DisplayOrder
+                    };
+                }
+                else
+                {
+                    Nav.NavigateTo("/user/dashboard", forceLoad: true);
+                    return;
+                }
             }
             else
             {
-                Nav.NavigateTo("/user/dashboard", forceLoad: true);
-                return;
+                Card = new DashboardCreateDto
+                {
+                    Enabled = true,
+                    Category = "",
+                    Label = "",
+                    Action = "",
+                    Icon = "",
+                    Route = "",
+                    OwnerPermission = "",
+                    DisplayOrder = 100
+                };
             }
-        }
-        else
-        {
-            Card = new DashboardCreateDto
-            {
-                Enabled = true,
-                Category = "",
-                Label = "",
-                Action = "",
-                Icon = "",
-                Route = "",
-                OwnerPermission = "",
-                DisplayOrder = 100
-            };
-        }
 
-        editContext = new EditContext(Card);
-        await LoadMoreIcons();
+            editContext = new EditContext(Card);
+            await LoadMoreIcons();
+        }
+        catch (Exception)
+        {
+            errorMessage = "An unexpected error occurred while loading the dashboard card.";
+            // Optionally log ex
+        }
     }
 
     private async Task LoadMoreIcons()
     {
-        var chunk = await IconService.GetIconsChunkAsync(loadedCount, chunkSize);
-        BootstrapIcons.AddRange(chunk);
-        loadedCount += chunkSize;
+        try
+        {
+            var chunk = await IconService.GetIconsChunkAsync(loadedCount, chunkSize);
+            BootstrapIcons.AddRange(chunk);
+            loadedCount += chunkSize;
+        }
+        catch (Exception)
+        {
+            errorMessage = "Failed to load icons.";
+            // Optionally log ex
+        }
     }
 
     private async Task HandleValidSubmit()
     {
         errorMessage = null;
-        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
-        var user = authState.User;
-
-        DashboardReadDto? result;
-        if (IsEditMode)
+        try
         {
-            result = await DashboardService.UpdateDashboardCardAsync(user, (DashboardUpdateDto)Card);
-        }
-        else
-        {
-            result = await DashboardService.CreateDashboardCardAsync(user, (DashboardCreateDto)Card);
-        }
+            var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
 
-        if (result is null)
-        {
-            errorMessage = IsEditMode
-                ? "You do not have permission to edit this dashboard card."
-                : "You do not have permission to create this dashboard card.";
-            return;
-        }
+            ServiceResult<DashboardReadDto> result;
+            if (IsEditMode)
+            {
+                result = await DashboardService.UpdateDashboardCardAsync(user, (DashboardUpdateDto)Card);
+            }
+            else
+            {
+                result = await DashboardService.CreateDashboardCardAsync(user, (DashboardCreateDto)Card);
+            }
 
-        Nav.NavigateTo("/user/dashboard", forceLoad: true);
+            if (!result.Success || result.Data is null)
+            {
+                errorMessage = string.Join("; ", result.Errors);
+                return;
+            }
+
+            Nav.NavigateTo("/user/dashboard", forceLoad: true);
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "An unexpected error occurred while saving the dashboard card, " + ex.Message;
+            // Optionally log ex
+        }
     }
 
     private void HandleInvalidSubmit()

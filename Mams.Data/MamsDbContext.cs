@@ -1,14 +1,11 @@
 // MamsDbContext.cs
+
 using Mams.Core.Entities;
 
 using Microsoft.EntityFrameworkCore;
 
 namespace Mams.Data;
 
-/// <summary>
-/// Primary EF Core database context for MAMS01-Build02.
-/// Includes DbSets for all core entities and configures relationships.
-/// </summary>
 public class MamsDbContext(DbContextOptions<MamsDbContext> options) : DbContext(options)
 {
     public DbSet<UserEntity> Users { get; set; } = null!;
@@ -21,8 +18,6 @@ public class MamsDbContext(DbContextOptions<MamsDbContext> options) : DbContext(
     public DbSet<DepartmentEntity> Departments { get; set; } = null!;
     public DbSet<DepartmentRepresentativeEntity> DepartmentRepresentatives { get; set; } = null!;
     public DbSet<LocationEntity> Locations { get; set; } = null!;
-
-
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -56,6 +51,18 @@ public class MamsDbContext(DbContextOptions<MamsDbContext> options) : DbContext(
                 .WithMany(p => p.UserPermissionEntities)
                 .HasForeignKey(up => up.PermissionEntityId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Department <-> Representative (one-to-many)
+        modelBuilder.Entity<DepartmentEntity>(b =>
+        {
+            b.HasOne(d => d.DepartmentRepresentativeEntity)
+              .WithMany(r => r.DepartmentEntities)
+              .HasForeignKey(d => d.DepartmentRepresentativeEntityId)
+              .IsRequired()
+              .OnDelete(DeleteBehavior.Restrict);
+            // Restrict avoids accidental cascade deletion of many departments when a representative is removed.
+            // If you prefer cascading deletes, change to DeleteBehavior.Cascade and ensure this matches your governance.
         });
     }
 }

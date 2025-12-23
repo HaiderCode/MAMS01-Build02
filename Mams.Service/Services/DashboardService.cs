@@ -1,71 +1,93 @@
 // DashboardService.cs
 
+using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
+
 using Mams.Core.Constants;
 using Mams.Core.Dtos;
+using Mams.Core.Results;
 using Mams.Data.Repositories;
 using Mams.Service.Interfaces;
-
-using System.Security.Claims;
 
 namespace Mams.Service.Services;
 
 /// <summary>
 /// Provides business logic for managing dashboard cards with claims-based authorization.
-/// Consumes DTOs only — all mapping handled in the repository.
+/// Validation is enforced at DTO level and defensively re-validated here.
+/// Mapping and normalization are handled in the repository.
 /// </summary>
 public class DashboardService(IDashboardRepository repository) : IDashboardService
 {
-    public async Task<List<DashboardReadDto>> GetDashboardCardsAsync(ClaimsPrincipal user, CancellationToken cancellationToken = default)
+    public async Task<ServiceResult<List<DashboardReadDto>>> GetDashboardCardsAsync(ClaimsPrincipal user, CancellationToken cancellationToken = default)
     {
-        if (!IsAuthorized(user)) return [];
+        if (!IsAuthorized(user)) return ServiceResult<List<DashboardReadDto>>.Fail("Unauthorized");
 
-        // Load all cards from repository
-        List<DashboardReadDto> all = await repository.GetAllAsync(cancellationToken);
-
-        // Filter by user permissions
+        var all = await repository.GetAllAsync(cancellationToken);
         var permissions = user.Claims
             .Where(c => c.Type == ClaimTypesConstants.Permission)
             .Select(c => c.Value)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        return [.. all.Where(dc => dc.Enabled && permissions.Contains(dc.OwnerPermission))];
+        var filtered = all.Where(dc => dc.Enabled && permissions.Contains(dc.OwnerPermission)).ToList();
+        return ServiceResult<List<DashboardReadDto>>.Ok(filtered);
     }
 
-    public async Task<DashboardReadDto?> GetDashboardCardByIdAsync(int id, CancellationToken cancellationToken = default)
-        => await repository.GetByIdAsync(id, cancellationToken);
-
-    public async Task<DashboardReadDto?> CreateDashboardCardAsync(ClaimsPrincipal user, DashboardCreateDto newCard, CancellationToken cancellationToken = default)
+    public async Task<ServiceResult<DashboardReadDto>> GetDashboardCardByIdAsync(int id, CancellationToken cancellationToken = default)
     {
-        // If user not authorized to create dashboard card it will return null to be check in UI as not Authorized user
-        if (!IsAuthorizedToManage(user)) return null;
+        if (id <= 0) return ServiceResult<DashboardReadDto>.Fail("Invalid id");
 
-        return await repository.AddAsync(newCard, cancellationToken);
+        var card = await repository.GetByIdAsync(id, cancellationToken);
+        return card is null
+            ? ServiceResult<DashboardReadDto>.Fail("Not found")
+            : ServiceResult<DashboardReadDto>.Ok(card);
     }
 
-    // It will return null if user not authorized or update failed due to the entity not found in DB
-    public async Task<DashboardReadDto?> UpdateDashboardCardAsync(ClaimsPrincipal user, DashboardUpdateDto updatedCard, CancellationToken cancellationToken = default)
+    public async Task<ServiceResult<DashboardReadDto>> CreateDashboardCardAsync(ClaimsPrincipal user, DashboardCreateDto newCard, CancellationToken cancellationToken = default)
     {
-        // If user not authorized to update dashboard card it will return null to be check in UI as not Authorized user
-        if (!IsAuthorizedToManage(user)) return null; 
-        
-        return await repository.UpdateAsync(updatedCard, cancellationToken);
+        if (!IsAuthorizedToManage(user)) return ServiceResult<DashboardReadDto>.Fail("Unauthorized");
+
+        if (!ValidateDto(newCard, out var results))
+            return ServiceResult<DashboardReadDto>.Fail(results.Select(r => r.ErrorMessage ?? "Invalid").ToArray());
+
+        var created = await repository.AddAsync(newCard, cancellationToken);
+        return ServiceResult<DashboardReadDto>.Ok(created);
     }
 
-
-    public async Task<bool> DeleteDashboardCardAsync(ClaimsPrincipal user, int id, CancellationToken cancellationToken = default)
+    public async Task<ServiceResult<DashboardReadDto>> UpdateDashboardCardAsync(ClaimsPrincipal user, DashboardUpdateDto updatedCard, CancellationToken cancellationToken = default)
     {
-        if (!IsAuthorizedToManage(user)) return false;
+        if (!IsAuthorizedToManage(user)) return ServiceResult<DashboardReadDto>.Fail("Unauthorized");
 
-        return await repository.DeleteAsync(id, cancellationToken);
+        if (!ValidateDto(updatedCard, out var results))
+            return ServiceResult<DashboardReadDto>.Fail(results.Select(r => r.ErrorMessage ?? "Invalid").ToArray());
+
+        var updated = await repository.UpdateAsync(updatedCard, cancellationToken);
+        return updated is null
+            ? ServiceResult<DashboardReadDto>.Fail("Not found")
+            : ServiceResult<DashboardReadDto>.Ok(updated);
     }
 
-    // Authorization helper
+    public async Task<ServiceResult<bool>> DeleteDashboardCardAsync(ClaimsPrincipal user, int id, CancellationToken cancellationToken = default)
+    {
+        if (!IsAuthorizedToManage(user)) return ServiceResult<bool>.Fail("Unauthorized");
+        if (id <= 0) return ServiceResult<bool>.Fail("Invalid id");
+
+        var deleted = await repository.DeleteAsync(id, cancellationToken);
+        return deleted ? ServiceResult<bool>.Ok(true) : ServiceResult<bool>.Fail("Not found");
+    }
+
     private static bool IsAuthorized(ClaimsPrincipal user) =>
-    user?.Identity is { IsAuthenticated: true }
-    && user.HasClaim("ActiveState", "true")
-    && user.HasClaim("UserConfirmed", "true");
+        user?.Identity is { IsAuthenticated: true }
+        && user.HasClaim("ActiveState", "true")
+        && user.HasClaim("UserConfirmed", "true");
 
     private static bool IsAuthorizedToManage(ClaimsPrincipal user) =>
         IsAuthorized(user)
-        && user.HasClaim(ClaimTypesConstants.Permission, PermissionsConstants.Settings.ManageDashboard);
+        && user.HasClaim(ClaimTypesConstants.Permission, PermissionsConstants.Settings.Dashboard);
+
+    private static bool ValidateDto<T>(T dto, out List<ValidationResult> results)
+    {
+        var context = new ValidationContext(dto!);
+        results = [];
+        return Validator.TryValidateObject(dto!, context, results, true);
+    }
 }

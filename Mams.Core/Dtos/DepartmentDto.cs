@@ -35,9 +35,9 @@ public sealed record DepartmentReadDto
     public string? Description { get; init; }
 
     // Navigation: a department has one representative
-    public int DepartmentRepresentativeReadDtoId { get; init; }
-    public DepartmentRepresentativeReadDto? DepartmentRepresentativeReadDto { get; init; }
+    public int DepartmentRepresentativeId { get; init; }
+    public DepartmentRepresentativeReadDto? DepartmentRepresentative { get; init; }
 
     // Navigation: a department can have multiple locations
-    public IReadOnlyCollection<LocationReadDto> LocationsReadDto { get; init; } = [];
+    public IReadOnlyCollection<LocationReadDto> Locations { get; init; } = [];
 }

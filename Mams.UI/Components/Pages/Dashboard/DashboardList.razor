@@ -2,14 +2,20 @@
 @page "/user/dashboard"
 @attribute [Authorize]
 
+@using System.Globalization
 @using Mams.Core.Dtos
+@using Mams.Core.Results
 @inject AuthenticationStateProvider AuthStateProvider
 @inject NavigationManager Nav
 @inject IDashboardService DashboardService
 
 <PageTitle>User Dashboard</PageTitle>
 
-@if (dashboardCards is null)
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+else if (dashboardCards is null)
 {
     <div class="alert alert-info">Loading dashboard...</div>
 }
@@ -26,7 +32,6 @@ else if (!dashboardCards.Any())
             </div>
         </div>
     </div>
-
 }
 else
 {
@@ -74,14 +79,31 @@ else
 
 @code {
     private List<DashboardReadDto>? dashboardCards;
+    private string? errorMessage;
 
-    // Load dashboard cards for the authenticated user.
     protected override async Task OnInitializedAsync()
     {
-        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
-        var user = authState.User;
+        try
+        {
+            var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
 
-        // Service always returns a list (empty if no permissions)
-        dashboardCards = await DashboardService.GetDashboardCardsAsync(user);
+            var result = await DashboardService.GetDashboardCardsAsync(user);
+
+            if (result.Success && result.Data is not null)
+            {
+                dashboardCards = result.Data;
+            }
+            else
+            {
+                errorMessage = string.Join("; ", result.Errors);
+                dashboardCards = new List<DashboardReadDto>(); // keep UI consistent
+            }
+        }
+        catch (Exception )
+        {
+            errorMessage = "An unexpected error occurred while loading the dashboard.";
+            // Optionally log ex
+        }
     }
 }
