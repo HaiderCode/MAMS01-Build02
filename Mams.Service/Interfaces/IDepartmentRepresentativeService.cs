@@ -3,6 +3,8 @@
 using Mams.Core.Dtos;
 using Mams.Core.Results;
 
+using System.Security.Claims;
+
 namespace Mams.Service.Interfaces;
 
 /// <summary>
@@ -11,9 +13,9 @@ namespace Mams.Service.Interfaces;
 /// </summary>
 public interface IDepartmentRepresentativeService
 {
-    Task<ServiceResult<List<DepartmentRepresentativeReadDto>>> GetAllDepartmentRepresentativesAsync(CancellationToken cancellationToken = default);
-    Task<ServiceResult<DepartmentRepresentativeReadDto>> GetDepartmentRepresentativeByIdAsync(int id, CancellationToken cancellationToken = default);
-    Task<ServiceResult<DepartmentRepresentativeReadDto>> CreateDepartmentRepresentativeAsync(DepartmentRepresentativeCreateDto newRep, CancellationToken cancellationToken = default);
-    Task<ServiceResult<DepartmentRepresentativeReadDto>> UpdateDepartmentRepresentativeAsync(DepartmentRepresentativeUpdateDto updatedRep, CancellationToken cancellationToken = default);
-    Task<ServiceResult<bool>> DeleteDepartmentRepresentativeAsync(int id, CancellationToken cancellationToken = default);
+    Task<ServiceResult<List<DepartmentRepresentativeReadDto>>> GetAllDepartmentRepresentativesAsync(ClaimsPrincipal user, CancellationToken cancellationToken = default);
+    Task<ServiceResult<DepartmentRepresentativeReadDto>> GetDepartmentRepresentativeByIdAsync(ClaimsPrincipal user, int id, CancellationToken cancellationToken = default);
+    Task<ServiceResult<DepartmentRepresentativeReadDto>> CreateDepartmentRepresentativeAsync(ClaimsPrincipal user, DepartmentRepresentativeCreateDto newRep, CancellationToken cancellationToken = default);
+    Task<ServiceResult<DepartmentRepresentativeReadDto>> UpdateDepartmentRepresentativeAsync(ClaimsPrincipal user, DepartmentRepresentativeUpdateDto updatedRep, CancellationToken cancellationToken = default);
+    Task<ServiceResult<bool>> DeleteDepartmentRepresentativeAsync(ClaimsPrincipal user, int id, CancellationToken cancellationToken = default);
 }

@@ -52,11 +52,23 @@ public sealed class DatabaseInitializerService(IServiceProvider serviceProvider)
                 PermissionsConstants.Users.UserCreate,
                 PermissionsConstants.Users.UserEdit,
                 PermissionsConstants.Users.UserDelete,
+
+                PermissionsConstants.Departments.DepartmentView,
+                PermissionsConstants.Departments.DepartmentCreate,
+                PermissionsConstants.Departments.DepartmentEdit,
+                PermissionsConstants.Departments.DepartmentDelete,
+
+                PermissionsConstants.DepartmentsRepresentative.DepartmentRepView,
+                PermissionsConstants.DepartmentsRepresentative.DepartmentRepCreate,
+                PermissionsConstants.DepartmentsRepresentative.DepartmentRepEdit,
+                PermissionsConstants.DepartmentsRepresentative.DepartmentRepDelete,
+
                 PermissionsConstants.Reports.ReportView,
                 PermissionsConstants.Reports.ReportCreate,
                 PermissionsConstants.Reports.ReportEdit,
                 PermissionsConstants.Reports.ReportDelete,
                 PermissionsConstants.Reports.ReportExport,
+
                 PermissionsConstants.Settings.Licensing,
                 PermissionsConstants.Settings.Email,
                 PermissionsConstants.Settings.Dashboard
@@ -66,6 +78,15 @@ public sealed class DatabaseInitializerService(IServiceProvider serviceProvider)
             [
                 PermissionsConstants.Users.UserView,
                 PermissionsConstants.Users.UserEdit,
+
+                PermissionsConstants.Departments.DepartmentView,
+                PermissionsConstants.Departments.DepartmentCreate,
+                PermissionsConstants.Departments.DepartmentEdit,
+
+                PermissionsConstants.DepartmentsRepresentative.DepartmentRepView,
+                PermissionsConstants.DepartmentsRepresentative.DepartmentRepCreate,
+                PermissionsConstants.DepartmentsRepresentative.DepartmentRepEdit,
+
                 PermissionsConstants.Reports.ReportView,
                 PermissionsConstants.Reports.ReportCreate,
                 PermissionsConstants.Reports.ReportEdit,
@@ -76,6 +97,11 @@ public sealed class DatabaseInitializerService(IServiceProvider serviceProvider)
             [
                 PermissionsConstants.Users.UserView,
                 PermissionsConstants.Users.UserEdit, // enforce "self-only" at application layer
+
+                PermissionsConstants.Departments.DepartmentView,
+
+                PermissionsConstants.DepartmentsRepresentative.DepartmentRepView,
+
                 PermissionsConstants.Reports.ReportView,
                 PermissionsConstants.Reports.ReportCreate,
                 PermissionsConstants.Reports.ReportEdit,
@@ -140,10 +166,48 @@ public sealed class DatabaseInitializerService(IServiceProvider serviceProvider)
                     CreatedAtUtc = DateTime.UtcNow,
                     RoleEntityId = adminRoleId
                 };
-
                 await db.Users.AddAsync(defaultAdminUser, cancellationToken);
                 await db.SaveChangesAsync(cancellationToken);
             }
+
+            #region (Create default user account - FOR DEMO PURPOSES ONLY)
+
+            // <<-------FOR DEMO PURPOSES ONLY - REMOVE IN PRODUCTION----------------------->>
+            var userRoleId = await db.Roles
+            .Where(r => r.RoleName == RolesConstants.User)
+            .Select(r => r.Id)
+            .FirstAsync(cancellationToken);
+
+            var hasUser = await db.Users.AnyAsync(
+                u => u.RoleEntityId == userRoleId && u.ActiveState && u.UserConfirmed,
+                cancellationToken);
+
+            if (!hasUser)
+            {
+                // TODO: replace with customer info (Email & Password)
+                const string defaultUserEmail = "user@mams.local";
+
+                // Precomputed hash for "DefaultAdmin!123"
+                const string DefaultUserPasswordHash = "iZAT21Uyg0x8ZUbSVhS2Ig==.RY9HlBP5l3iquwZQnbIeiOb6m7XPMdwRwnQOlWPbSbE=";
+
+                var defaultUser = new UserEntity
+                {
+                    FirstName = "Default",
+                    MiddleName = "System",
+                    LastName = "UserOnly",
+                    Email = defaultUserEmail,
+                    EmailNormalized = defaultUserEmail.ToUpperInvariant(),
+                    PasswordHash = DefaultUserPasswordHash,
+                    ActiveState = true,
+                    UserConfirmed = true,
+                    CreatedAtUtc = DateTime.UtcNow,
+                    RoleEntityId = userRoleId
+                };
+                await db.Users.AddAsync(defaultUser, cancellationToken);
+                await db.SaveChangesAsync(cancellationToken);
+            }
+            //<<---------------------------------------------------------------------------->>
+            #endregion
         }
         catch (Exception ex)
         {

@@ -15,29 +15,6 @@ namespace Mams.Data.Repositories
     /// </summary>
     public class DepartmentRepresentativeRepository(MamsDbContext db) : IDepartmentRepresentativeRepository
     {
-        public async Task<DepartmentRepresentativeReadDto> AddAsync(DepartmentRepresentativeCreateDto dto, CancellationToken cancellationToken = default)
-        {
-            DepartmentRepresentativeEntity entity = MapToEntity(dto);
-            await db.DepartmentRepresentatives.AddAsync(entity, cancellationToken);
-            await db.SaveChangesAsync(cancellationToken);
-
-            return await db.DepartmentRepresentatives
-                .AsNoTracking()
-                .Where(dr => dr.Id == entity.Id)
-                .Select(ProjectToReadDto)
-                .SingleAsync(cancellationToken);
-        }
-
-        public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
-        {
-            DepartmentRepresentativeEntity? entity = await db.DepartmentRepresentatives.FindAsync([id], cancellationToken);
-            if (entity is null) return false;
-
-            db.DepartmentRepresentatives.Remove(entity);
-            await db.SaveChangesAsync(cancellationToken);
-            return true;
-        }
-
         public async Task<List<DepartmentRepresentativeReadDto>> GetAllAsync(CancellationToken cancellationToken = default)
         {
             return await db.DepartmentRepresentatives
@@ -59,7 +36,7 @@ namespace Mams.Data.Repositories
 
         public async Task<DepartmentRepresentativeReadDto?> UpdateAsync(DepartmentRepresentativeUpdateDto dto, CancellationToken cancellationToken = default)
         {
-            DepartmentRepresentativeEntity? existing = await db.DepartmentRepresentatives.FindAsync([dto.Id], cancellationToken);
+            var existing = await db.DepartmentRepresentatives.FindAsync([dto.Id], cancellationToken);
             if (existing is null) return null;
 
             // Normalize only scalar properties; leave navigations intact
@@ -74,6 +51,29 @@ namespace Mams.Data.Repositories
                 .Where(dr => dr.Id == existing.Id)
                 .Select(ProjectToReadDto)
                 .SingleAsync(cancellationToken);
+        }
+
+        public async Task<DepartmentRepresentativeReadDto> AddAsync(DepartmentRepresentativeCreateDto dto, CancellationToken cancellationToken = default)
+        {
+            var entity = MapToEntity(dto);
+            await db.DepartmentRepresentatives.AddAsync(entity, cancellationToken);
+            await db.SaveChangesAsync(cancellationToken);
+
+            return await db.DepartmentRepresentatives
+                .AsNoTracking()
+                .Where(dr => dr.Id == entity.Id)
+                .Select(ProjectToReadDto)
+                .SingleAsync(cancellationToken);
+        }
+
+        public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
+        {
+            var entity = await db.DepartmentRepresentatives.FindAsync([id], cancellationToken);
+            if (entity is null) return false;
+
+            db.DepartmentRepresentatives.Remove(entity);
+            await db.SaveChangesAsync(cancellationToken);
+            return true;
         }
 
         // Projection to read DTO (ordered, null-safe)

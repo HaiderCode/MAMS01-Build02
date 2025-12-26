@@ -1,0 +1,124 @@
+﻿@* DepartmentRepList.razor *@
+
+@page "/department/representatives"
+
+@attribute [Authorize(Policy = PermissionsConstants.DepartmentsRepresentative.DepartmentRepView)]
+
+
+@using System.Globalization
+@using Mams.Core.Dtos
+@using Mams.Core.Results
+@using System.Security.Claims
+
+@inject AuthenticationStateProvider AuthStateProvider
+@inject NavigationManager Nav
+@inject IDepartmentRepresentativeService DepartmentRepService
+
+<PageTitle>Department Representative</PageTitle>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+else if (departmentReps is null)
+{
+    <div class="alert alert-info">Loading Department Representative...</div>
+}
+else if (!departmentReps.Any())
+{
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="alert alert-warning">
+                    <h3 class="alert-heading">Not Authorized!</h3>
+                    <p>You do not have the required permissions.</p>
+                    <p>Please contact your administrator.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-8">
+                <table class="table table-bordered mb-4">
+                    <tbody>
+                        <tr>
+                            <th scope="row">ID</th>
+                            <th scope="row">Name</th>
+                            <th scope="row">Position</th>
+                            <th scope="row">Dept. Role</th>
+                            <th scope="row">Actions</th>
+                        </tr>
+                        @foreach (var item in departmentReps)
+                        {
+                            <tr>
+                                <td>@item.Id</td>
+                                <td>@ToTitle(item.FullName)</td>
+                                <td>@ToTitle(item.Position ?? string.Empty)</td>
+                                <td>@ToTitle(item.Position ?? string.Empty)</td>
+                                <td>
+                                    @*showing the departments list that this rep responsible for*@
+                                    @*only user has the required permission*@
+                                    @if (user is not null && user.HasClaim(ClaimTypesConstants.Permission, PermissionsConstants.Departments.DepartmentView))
+                                    {
+                                        <a class="btn btn-primary btn-sm me-2" href="/">Departments</a>
+                                    }
+
+                                    @*the user has only edit permission can see the button*@
+                                    @if (user is not null && user.HasClaim(ClaimTypesConstants.Permission, PermissionsConstants.DepartmentsRepresentative.DepartmentRepEdit))
+                                    {
+                                        <a class="btn btn-warning btn-sm me-2" href="/">Edit</a>
+                                    }
+
+                                    @*the user has only delete permission can see the button*@
+                                    @if (user is not null && user.HasClaim(ClaimTypesConstants.Permission, PermissionsConstants.DepartmentsRepresentative.DepartmentRepDelete))
+                                    {
+                                        <a class="btn btn-danger btn-sm me-2" href="/">Delete</a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<DepartmentRepresentativeReadDto>? departmentReps;
+    private string? errorMessage;
+    private ClaimsPrincipal user = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+            user = authState.User;
+            var result = await DepartmentRepService.GetAllDepartmentRepresentativesAsync(user);
+
+            if (result.Success && result.Data is not null)
+            {
+                departmentReps = result.Data;
+            }
+            else
+            {
+                errorMessage = string.Join("; ", result.Errors);
+                departmentReps = new List<DepartmentRepresentativeReadDto>(); // keep UI consistent
+            }
+        }
+        catch (Exception)
+        {
+            errorMessage = "An unexpected error occurred while loading the Department representative.";
+            // Optionally log ex
+        }
+    }
+
+    private static string ToTitle(string value) =>
+           CultureInfo.CurrentCulture.TextInfo.ToTitleCase(value?.Trim().Replace("-", " ") ?? "");
+
+}

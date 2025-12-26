@@ -15,6 +15,22 @@ public static class PermissionsConstants
         public const string UserDelete = "user.delete";
     }
 
+    public static class Departments
+    {
+        public const string DepartmentView = "department.view";
+        public const string DepartmentCreate = "department.create";
+        public const string DepartmentEdit = "department.edit";
+        public const string DepartmentDelete = "department.delete";
+    }
+
+    public static class DepartmentsRepresentative
+    {
+        public const string DepartmentRepView = "departmentrep.view";
+        public const string DepartmentRepCreate = "departmentrep.create";
+        public const string DepartmentRepEdit = "departmentrep.edit";
+        public const string DepartmentRepDelete = "departmentrep.delete";
+    }
+
     public static class Reports
     {
         public const string ReportView = "report.view";
@@ -31,6 +47,7 @@ public static class PermissionsConstants
         public const string Dashboard = "settings.dashboard";
     }
 
+
     /// <summary>Returns all defined permissions.</summary>
     public static IReadOnlyList<string> GetAll() =>
         [
@@ -38,6 +55,16 @@ public static class PermissionsConstants
             Users.UserCreate,
             Users.UserEdit,
             Users.UserDelete,
+
+            Departments.DepartmentView,
+            Departments.DepartmentCreate,
+            Departments.DepartmentEdit,
+            Departments.DepartmentDelete,
+
+            DepartmentsRepresentative.DepartmentRepView,
+            DepartmentsRepresentative.DepartmentRepCreate,
+            DepartmentsRepresentative.DepartmentRepEdit,
+            DepartmentsRepresentative.DepartmentRepDelete,
 
             Reports.ReportView,
             Reports.ReportCreate,
