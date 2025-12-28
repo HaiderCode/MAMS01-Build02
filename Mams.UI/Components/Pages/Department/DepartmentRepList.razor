@@ -58,25 +58,25 @@ else
                                 <td>@item.Id</td>
                                 <td>@ToTitle(item.FullName)</td>
                                 <td>@ToTitle(item.Position ?? string.Empty)</td>
-                                <td>@ToTitle(item.Position ?? string.Empty)</td>
+                                <td>@ToTitle(item.DepartmentRole ?? string.Empty)</td>
                                 <td>
                                     @*showing the departments list that this rep responsible for*@
                                     @*only user has the required permission*@
                                     @if (user is not null && user.HasClaim(ClaimTypesConstants.Permission, PermissionsConstants.Departments.DepartmentView))
                                     {
-                                        <a class="btn btn-primary btn-sm me-2" href="/">Departments</a>
+                                        <a class="btn btn-dark btn-sm me-2" href="/">Departments</a>
                                     }
 
                                     @*the user has only edit permission can see the button*@
                                     @if (user is not null && user.HasClaim(ClaimTypesConstants.Permission, PermissionsConstants.DepartmentsRepresentative.DepartmentRepEdit))
                                     {
-                                        <a class="btn btn-warning btn-sm me-2" href="/">Edit</a>
+                                        <a class="btn btn-primary btn-sm me-2" href="/department/representative/manage/edit/@item.Id">Edit</a>
                                     }
 
                                     @*the user has only delete permission can see the button*@
                                     @if (user is not null && user.HasClaim(ClaimTypesConstants.Permission, PermissionsConstants.DepartmentsRepresentative.DepartmentRepDelete))
                                     {
-                                        <a class="btn btn-danger btn-sm me-2" href="/">Delete</a>
+                                        <a class="btn btn-danger btn-sm me-2" href="/department/representative/manage/delete/@item.Id">Delete</a>
                                     }
                                 </td>
                             </tr>

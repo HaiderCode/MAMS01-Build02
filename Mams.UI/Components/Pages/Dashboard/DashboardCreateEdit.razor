@@ -20,9 +20,7 @@
 <div class="container mt-5">
     <div class="row justify-content-center">
         <div class="col-12 col-md-8 col-lg-6">
-            <h3 class="fw-bold text-primary mb-3">
-                @(IsEditMode ? "Edit Dashboard Card" : "New Dashboard Card")
-            </h3>
+            <h3 class="fw-bold text-primary mb-3"> @(IsEditMode ? "Edit Dashboard Card" : "New Dashboard Card")</h3>
 
             @if (!string.IsNullOrEmpty(errorMessage))
             {
@@ -33,7 +31,6 @@
                 <DataAnnotationsValidator />
                 <ValidationSummary />
               
-
                 <!-- Category -->
                 <div class="mb-3">
                     <label class="form-label">Category</label>
