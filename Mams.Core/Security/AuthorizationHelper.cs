@@ -32,25 +32,5 @@ namespace Mams.Core.Security
         public static bool HasAnyPermission(ClaimsPrincipal user, params string[] permissions) =>
             BaseAuthorized(user)
             && permissions.Any(p => user.HasClaim(ClaimTypesConstants.Permission, p));
-
-        /// <summary>
-        /// Checks if the user is in a specific role.
-        /// </summary>
-        public static bool IsInRole(ClaimsPrincipal user, string role) =>
-            BaseAuthorized(user)
-            && user.IsInRole(role);
-
-        /// <summary>
-        /// Checks if the user is in any of the given roles.
-        /// </summary>
-        public static bool IsInAnyRole(ClaimsPrincipal user, params string[] roles) =>
-            BaseAuthorized(user)
-            && roles.Any(r => user.IsInRole(r));
-
-        /// <summary>
-        /// Checks if the user is Admin or SuperUser.
-        /// </summary>
-        public static bool IsAdminOrSuperUser(ClaimsPrincipal user) =>
-            IsInAnyRole(user, RolesConstants.Admin, RolesConstants.SuperUser);
     }
 }

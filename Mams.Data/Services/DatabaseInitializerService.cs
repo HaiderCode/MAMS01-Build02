@@ -48,64 +48,75 @@ public sealed class DatabaseInitializerService(IServiceProvider serviceProvider)
             // Seed role → permissions
             await EnsureRolePermissionsAsync(db, RolesConstants.Admin,
             [
-                PermissionsConstants.Users.UserView,
-                PermissionsConstants.Users.UserCreate,
-                PermissionsConstants.Users.UserEdit,
-                PermissionsConstants.Users.UserDelete,
+                PermissionsConstants.User.View,
+                PermissionsConstants.User.Edit,
+                PermissionsConstants.User.Create,
+                PermissionsConstants.User.Delete,
 
-                PermissionsConstants.Departments.DepartmentView,
-                PermissionsConstants.Departments.DepartmentCreate,
-                PermissionsConstants.Departments.DepartmentEdit,
-                PermissionsConstants.Departments.DepartmentDelete,
+                PermissionsConstants.Department.View,
+                PermissionsConstants.Department.Edit,
+                PermissionsConstants.Department.Create,
+                PermissionsConstants.Department.Delete,
 
-                PermissionsConstants.DepartmentsRepresentative.DepartmentRepView,
-                PermissionsConstants.DepartmentsRepresentative.DepartmentRepCreate,
-                PermissionsConstants.DepartmentsRepresentative.DepartmentRepEdit,
-                PermissionsConstants.DepartmentsRepresentative.DepartmentRepDelete,
+                PermissionsConstants.DepartmentRepresentative.View,
+                PermissionsConstants.DepartmentRepresentative.Edit,
+                PermissionsConstants.DepartmentRepresentative.Create,
+                PermissionsConstants.DepartmentRepresentative.Delete,
 
-                PermissionsConstants.Reports.ReportView,
-                PermissionsConstants.Reports.ReportCreate,
-                PermissionsConstants.Reports.ReportEdit,
-                PermissionsConstants.Reports.ReportDelete,
-                PermissionsConstants.Reports.ReportExport,
+                PermissionsConstants.Report.View,
+                PermissionsConstants.Report.Edit,
+                PermissionsConstants.Report.Create,
+                PermissionsConstants.Report.Delete,
+                PermissionsConstants.Report.Export,
 
-                PermissionsConstants.Settings.Licensing,
-                PermissionsConstants.Settings.Email,
-                PermissionsConstants.Settings.Dashboard
+                PermissionsConstants.Dashboard.View,
+                PermissionsConstants.Dashboard.Edit,
+                PermissionsConstants.Dashboard.Create,
+                PermissionsConstants.Dashboard.Delete,
+
+                PermissionsConstants.Setting.EmailTemplate,
+                PermissionsConstants.Setting.SystemEmail,
+                PermissionsConstants.Setting.Notification,
+                PermissionsConstants.Setting.AdminEmailAddress,
+                PermissionsConstants.Setting.SystemSettings,
+                PermissionsConstants.Setting.License,
+
             ], cancellationToken);
 
             await EnsureRolePermissionsAsync(db, RolesConstants.SuperUser,
             [
-                PermissionsConstants.Users.UserView,
-                PermissionsConstants.Users.UserEdit,
+               PermissionsConstants.User.View,
+                PermissionsConstants.User.Edit,
 
-                PermissionsConstants.Departments.DepartmentView,
-                PermissionsConstants.Departments.DepartmentCreate,
-                PermissionsConstants.Departments.DepartmentEdit,
+                PermissionsConstants.Department.View,
+                PermissionsConstants.Department.Edit,
 
-                PermissionsConstants.DepartmentsRepresentative.DepartmentRepView,
-                PermissionsConstants.DepartmentsRepresentative.DepartmentRepCreate,
-                PermissionsConstants.DepartmentsRepresentative.DepartmentRepEdit,
+                PermissionsConstants.DepartmentRepresentative.View,
+                PermissionsConstants.DepartmentRepresentative.Edit,
 
-                PermissionsConstants.Reports.ReportView,
-                PermissionsConstants.Reports.ReportCreate,
-                PermissionsConstants.Reports.ReportEdit,
-                PermissionsConstants.Reports.ReportExport
+                PermissionsConstants.Report.View,
+                PermissionsConstants.Report.Edit,
+                PermissionsConstants.Report.Create,
+                PermissionsConstants.Report.Export,
+
+                PermissionsConstants.Dashboard.View,
+                PermissionsConstants.Dashboard.Edit,
             ], cancellationToken);
 
             await EnsureRolePermissionsAsync(db, RolesConstants.User,
             [
-                PermissionsConstants.Users.UserView,
-                PermissionsConstants.Users.UserEdit, // enforce "self-only" at application layer
+                PermissionsConstants.User.View,
+                PermissionsConstants.User.Edit, // enforce "self-only" at application layer
 
-                PermissionsConstants.Departments.DepartmentView,
+                PermissionsConstants.Department.View,
 
-                PermissionsConstants.DepartmentsRepresentative.DepartmentRepView,
+                PermissionsConstants.DepartmentRepresentative.View,
 
-                PermissionsConstants.Reports.ReportView,
-                PermissionsConstants.Reports.ReportCreate,
-                PermissionsConstants.Reports.ReportEdit,
-                PermissionsConstants.Reports.ReportExport
+                PermissionsConstants.Report.View,
+                PermissionsConstants.Report.Create,
+                PermissionsConstants.Report.Export,
+
+                PermissionsConstants.Dashboard.View,
             ], cancellationToken);
 
             await db.SaveChangesAsync(cancellationToken);
@@ -127,8 +138,8 @@ public sealed class DatabaseInitializerService(IServiceProvider serviceProvider)
                     Action = DashboardConstants.Actions.Create,
                     Enabled = true,
                     Icon = "bi bi-speedometer2",
-                    Route = "/settings/dashboard/create",
-                    OwnerPermission = PermissionsConstants.Settings.Dashboard,
+                    Route = "/settings/dashboard/manage/create",
+                    OwnerPermission = PermissionsConstants.Dashboard.Create,
                     DisplayOrder = 1
                 }, cancellationToken);
 

@@ -2,19 +2,17 @@
 
 @page "/department/representatives"
 
-@attribute [Authorize(Policy = PermissionsConstants.DepartmentsRepresentative.DepartmentRepView)]
-
+@attribute [Authorize(Policy = PermissionsConstants.DepartmentRepresentative.View)]
 
 @using System.Globalization
 @using Mams.Core.Dtos
-@using Mams.Core.Results
 @using System.Security.Claims
 
 @inject AuthenticationStateProvider AuthStateProvider
 @inject NavigationManager Nav
 @inject IDepartmentRepresentativeService DepartmentRepService
 
-<PageTitle>Department Representative</PageTitle>
+<PageTitle>Departments Representatives</PageTitle>
 
 @if (!string.IsNullOrEmpty(errorMessage))
 {
@@ -30,8 +28,8 @@ else if (!departmentReps.Any())
         <div class="row">
             <div class="col-12">
                 <div class="alert alert-warning">
-                    <h3 class="alert-heading">Not Authorized!</h3>
-                    <p>You do not have the required permissions.</p>
+                    <h3 class="alert-heading">No Representative Available!</h3>
+                    <p>There is no representative registered.</p>
                     <p>Please contact your administrator.</p>
                 </div>
             </div>
@@ -62,19 +60,19 @@ else
                                 <td>
                                     @*showing the departments list that this rep responsible for*@
                                     @*only user has the required permission*@
-                                    @if (user is not null && user.HasClaim(ClaimTypesConstants.Permission, PermissionsConstants.Departments.DepartmentView))
+                                    @if (user is not null && user.HasClaim(ClaimTypesConstants.Permission, PermissionsConstants.Department.View))
                                     {
                                         <a class="btn btn-dark btn-sm me-2" href="/">Departments</a>
                                     }
 
                                     @*the user has only edit permission can see the button*@
-                                    @if (user is not null && user.HasClaim(ClaimTypesConstants.Permission, PermissionsConstants.DepartmentsRepresentative.DepartmentRepEdit))
+                                    @if (user is not null && user.HasClaim(ClaimTypesConstants.Permission, PermissionsConstants.DepartmentRepresentative.Edit))
                                     {
                                         <a class="btn btn-primary btn-sm me-2" href="/department/representative/manage/edit/@item.Id">Edit</a>
                                     }
 
                                     @*the user has only delete permission can see the button*@
-                                    @if (user is not null && user.HasClaim(ClaimTypesConstants.Permission, PermissionsConstants.DepartmentsRepresentative.DepartmentRepDelete))
+                                    @if (user is not null && user.HasClaim(ClaimTypesConstants.Permission, PermissionsConstants.DepartmentRepresentative.Delete))
                                     {
                                         <a class="btn btn-danger btn-sm me-2" href="/department/representative/manage/delete/@item.Id">Delete</a>
                                     }
@@ -97,28 +95,15 @@ else
     {
         try
         {
-            var authState = await AuthStateProvider.GetAuthenticationStateAsync();
-            user = authState.User;
-            var result = await DepartmentRepService.GetAllDepartmentRepresentativesAsync(user);
-
-            if (result.Success && result.Data is not null)
-            {
-                departmentReps = result.Data;
-            }
-            else
-            {
-                errorMessage = string.Join("; ", result.Errors);
-                departmentReps = new List<DepartmentRepresentativeReadDto>(); // keep UI consistent
-            }
+            var user = (await AuthStateProvider.GetAuthenticationStateAsync()).User;
+            departmentReps = await DepartmentRepService.GetAllDepartmentRepresentativesAsync(user);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            errorMessage = "An unexpected error occurred while loading the Department representative.";
-            // Optionally log ex
+            errorMessage = $"Error loading department representatives: {ex.Message}";
         }
     }
 
     private static string ToTitle(string value) =>
            CultureInfo.CurrentCulture.TextInfo.ToTitleCase(value?.Trim().Replace("-", " ") ?? "");
-
 }

@@ -1,4 +1,4 @@
-﻿@*DepartmentRepresentativeManagment.razor*@
+﻿@*DepartmentRepresentativeManagement.razor*@
 
 @*Create path*@
 @page "/department/representative/manage/{mode}"
@@ -9,6 +9,7 @@
 @inject AuthenticationStateProvider AuthStateProvider
 @inject NavigationManager Nav
 @inject IDepartmentRepresentativeService DepartmentRepService
+
 
 @using System.Security.Claims
 
@@ -25,7 +26,6 @@
             {
                 <div class="alert alert-danger">@errorMessage</div>
             }
-
 
             @if (editContext is not null)
             {
@@ -99,18 +99,10 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var user = (await AuthStateProvider.GetAuthenticationStateAsync()).User;
-
-        if (!IsAuthorized(user))
-        {
-            // showing Unauthorized message or redirecting
-            errorMessage = "You do not have the required permissions to access this page.";
-            return;
-        }
-
-        // Continue with create/edit logic
         try
         {
+            var user = (await AuthStateProvider.GetAuthenticationStateAsync()).User;
+
             if (NormalizedMode is "create")
             {
                 departmentRep = new DepartmentRepresentativeCreateDto();
@@ -122,107 +114,61 @@
                 btnStyle = NormalizedMode is "edit" ? "btn-outline-primary" : "btn-outline-danger";
                 textStyle = NormalizedMode is "edit" ? "text-primary" : "text-danger";
 
-                var exstingRepResult = await DepartmentRepService.GetDepartmentRepresentativeByIdAsync(user, Id.Value);
-                if (exstingRepResult.Success && exstingRepResult.Data is not null)
+                var exstingRep = await DepartmentRepService.GetDepartmentRepresentativeByIdAsync(user, Id.Value);
+                departmentRep = new DepartmentRepresentativeUpdateDto
                 {
-                    departmentRep = new DepartmentRepresentativeUpdateDto
-                    {
-                        Id = exstingRepResult.Data.Id,
-                        FullName = exstingRepResult.Data.FullName,
-                        Position = exstingRepResult.Data.Position,
-                        DepartmentRole = exstingRepResult.Data.DepartmentRole
-                    };
-                }
-                else
-                {
-                    errorMessage = "Representative with this Id not found!";
-                    return;
-                }
-            }
-            else
-            {
-                errorMessage = "Invalid Mode or Id.";
-                return;
+                    Id = exstingRep.Id,
+                    FullName = exstingRep.FullName,
+                    Position = exstingRep.Position,
+                    DepartmentRole = exstingRep.DepartmentRole
+                };
             }
             editContext = new EditContext(departmentRep);
         }
         catch (Exception ex)
         {
-            errorMessage = ex.Message;
+            errorMessage = $"Error initializing form: {ex.Message}";
         }
     }
 
     private async Task HandleDelete()
     {
-        var user = (await AuthStateProvider.GetAuthenticationStateAsync()).User;
         try
         {
-            if (departmentRep is DepartmentRepresentativeUpdateDto deleteDto)
+            var user = (await AuthStateProvider.GetAuthenticationStateAsync()).User;
+            if (NormalizedMode is "delete" && departmentRep is DepartmentRepresentativeUpdateDto deleteDto)
             {
                 var deleteResult = await DepartmentRepService.DeleteDepartmentRepresentativeAsync(user, deleteDto.Id);
-                if (deleteResult.Success)
-                {
+
+                if (deleteResult)
                     Nav.NavigateTo("/department/representatives", forceLoad: true);
-                }
-                else
-                {
-                    errorMessage = string.Join("; ", deleteResult.Errors);
-                }
             }
         }
         catch (Exception ex)
         {
-            errorMessage = ex.Message;
+            errorMessage = $"Error deleting department representative: {ex.Message}";
         }
     }
 
     private async Task HandleValidSubmit()
     {
-        var user = (await AuthStateProvider.GetAuthenticationStateAsync()).User;
         try
         {
+            var user = (await AuthStateProvider.GetAuthenticationStateAsync()).User;
             if (NormalizedMode is "create" && departmentRep is DepartmentRepresentativeCreateDto createDto)
             {
-                var createResult = await DepartmentRepService.CreateDepartmentRepresentativeAsync(user, createDto);
-                if (createResult.Success)
-                {
-                    Nav.NavigateTo("/department/representatives", forceLoad: true);
-                }
-                else
-                {
-                    errorMessage = string.Join("; ", createResult.Errors);
-                }
+                await DepartmentRepService.CreateDepartmentRepresentativeAsync(user, createDto);
+                Nav.NavigateTo("/department/representatives", forceLoad: true);
             }
             else if (NormalizedMode is "edit" && departmentRep is DepartmentRepresentativeUpdateDto updateDto)
             {
-                var updateResult = await DepartmentRepService.UpdateDepartmentRepresentativeAsync(user, updateDto);
-                if (updateResult.Success)
-                {
-                    Nav.NavigateTo("/department/representatives", forceLoad: true);
-                }
-                else
-                {
-                    errorMessage = string.Join("; ", updateResult.Errors);
-                }
+                await DepartmentRepService.UpdateDepartmentRepresentativeAsync(user, updateDto);
+                Nav.NavigateTo("/department/representatives", forceLoad: true);
             }
         }
         catch (Exception ex)
         {
-            errorMessage = ex.Message;
+            errorMessage = $"Error submitting form: {ex.Message}";
         }
-    }
-
-    private bool IsAuthorized(ClaimsPrincipal user)
-    {
-        // Admin always allowed
-        if (user.IsInRole(RolesConstants.Admin))
-            return true;
-
-        // SuperUser allowed only if mode == "edit"
-        if (user.IsInRole(RolesConstants.SuperUser) && NormalizedMode is "edit")
-            return true;
-
-        // Otherwise unauthorized
-        return false;
     }
 }

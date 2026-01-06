@@ -2,7 +2,6 @@
 
 using Mams.Core.Constants;
 using Mams.Core.Dtos;
-using Mams.Core.Results;
 using Mams.Core.Security;
 using Mams.Data.Repositories;
 using Mams.Service.Interfaces;
@@ -17,101 +16,69 @@ namespace Mams.Service.Services;
 /// Validation is enforced at DTO level and defensively re-validated here.
 /// Normalization and persistence are handled in the repository.
 /// </summary>
-public sealed class DepartmentRepresentativeService(IDepartmentRepresentativeRepository repository)
-    : IDepartmentRepresentativeService
+public sealed class DepartmentRepresentativeService(IDepartmentRepresentativeRepository repository) : IDepartmentRepresentativeService
 {
-    public async Task<ServiceResult<List<DepartmentRepresentativeReadDto>>> GetAllDepartmentRepresentativesAsync(
-        ClaimsPrincipal user,
-        CancellationToken cancellationToken = default)
+    public async Task<DepartmentRepresentativeReadDto> GetDepartmentRepresentativeByIdAsync(ClaimsPrincipal user, int id, CancellationToken cancellationToken = default)
     {
-        if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.DepartmentsRepresentative.DepartmentRepView))
-            return ServiceResult<List<DepartmentRepresentativeReadDto>>.Fail("Unauthorized and/or you don't have the required permission");
+        if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.DepartmentRepresentative.View))
+            throw new UnauthorizedAccessException("Unauthorized");
 
-        return await ServiceExecutionHelper.SafeExecuteAsync(
-            () => repository.GetAllAsync(cancellationToken),
-            "Failed to load department representatives.");
-    }
-
-    public async Task<ServiceResult<DepartmentRepresentativeReadDto>> GetDepartmentRepresentativeByIdAsync(
-        ClaimsPrincipal user,
-        int id,
-        CancellationToken cancellationToken = default)
-    {
-        if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.DepartmentsRepresentative.DepartmentRepView))
-            return ServiceResult<DepartmentRepresentativeReadDto>.Fail("Unauthorized and/or you don't have the required permission");
         if (id <= 0)
-            return ServiceResult<DepartmentRepresentativeReadDto>.Fail("Invalid id");
+            throw new ArgumentException("Invalid Id", nameof(id));
 
-        return await ServiceExecutionHelper.SafeExecuteAsync(
-            async () =>
-            {
-                var item = await repository.GetByIdAsync(id, cancellationToken);
-                return item is null ? throw new InvalidOperationException("Not found") : item;
-            },
-            "Failed to load department representative.");
+        var item = await repository.GetByIdAsync(id, cancellationToken);
+        return item is null ? throw new InvalidOperationException("Not found") : item;
     }
 
-    public async Task<ServiceResult<DepartmentRepresentativeReadDto>> UpdateDepartmentRepresentativeAsync(
-        ClaimsPrincipal user,
-        DepartmentRepresentativeUpdateDto updatedRep,
-        CancellationToken cancellationToken = default)
+    public async Task<List<DepartmentRepresentativeReadDto>> GetAllDepartmentRepresentativesAsync(ClaimsPrincipal user, CancellationToken cancellationToken = default)
     {
-        if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.DepartmentsRepresentative.DepartmentRepEdit))
-            return ServiceResult<DepartmentRepresentativeReadDto>.Fail("Unauthorized and/or you don't have the required permission");
+        if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.DepartmentRepresentative.View))
+            throw new UnauthorizedAccessException("Unauthorized");
+
+        var items = await repository.GetAllAsync(cancellationToken);
+        return items;
+    }
+
+    public async Task<DepartmentRepresentativeReadDto> UpdateDepartmentRepresentativeAsync(ClaimsPrincipal user, DepartmentRepresentativeUpdateDto updatedRep, CancellationToken cancellationToken = default)
+    {
+        if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.DepartmentRepresentative.Edit))
+            throw new UnauthorizedAccessException("Unauthorized");
 
         if (!ValidateDto(updatedRep, out var results))
-            return ServiceResult<DepartmentRepresentativeReadDto>.Fail([.. results.Select(r => r.ErrorMessage ?? "Invalid")]);
+            throw new ValidationException(string.Join("; ", results.Select(r => r.ErrorMessage ?? "Invalid")));
 
-        return await ServiceExecutionHelper.SafeExecuteAsync(
-            async () =>
-            {
-                var updated = await repository.UpdateAsync(updatedRep, cancellationToken);
-                return updated is null ? throw new InvalidOperationException("Not found") : updated;
-            },
-            "Failed to update department representative.");
+        var updated = await repository.UpdateAsync(updatedRep, cancellationToken);
+        return updated is null ? throw new InvalidOperationException("Not found") : updated;
     }
 
-    public async Task<ServiceResult<DepartmentRepresentativeReadDto>> CreateDepartmentRepresentativeAsync(
-        ClaimsPrincipal user,
-        DepartmentRepresentativeCreateDto newRep,
-        CancellationToken cancellationToken = default)
+    public async Task<DepartmentRepresentativeReadDto> CreateDepartmentRepresentativeAsync(ClaimsPrincipal user, DepartmentRepresentativeCreateDto newRep, CancellationToken cancellationToken = default)
     {
-        if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.DepartmentsRepresentative.DepartmentRepCreate))
-            return ServiceResult<DepartmentRepresentativeReadDto>.Fail("Unauthorized and/or you don't have the required permission");
+        if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.DepartmentRepresentative.Create))
+            throw new UnauthorizedAccessException("Unauthorized");
 
         if (!ValidateDto(newRep, out var results))
-            return ServiceResult<DepartmentRepresentativeReadDto>.Fail([.. results.Select(r => r.ErrorMessage ?? "Invalid")]);
+            throw new ValidationException(string.Join("; ", results.Select(r => r.ErrorMessage ?? "Invalid")));
 
-        return await ServiceExecutionHelper.SafeExecuteAsync(
-            () => repository.AddAsync(newRep, cancellationToken),
-            "Failed to create department representative.");
+        return await repository.AddAsync(newRep, cancellationToken);
     }
 
-    public async Task<ServiceResult<bool>> DeleteDepartmentRepresentativeAsync(
-        ClaimsPrincipal user,
-        int id,
-        CancellationToken cancellationToken = default)
+    public async Task<bool> DeleteDepartmentRepresentativeAsync(ClaimsPrincipal user, int id, CancellationToken cancellationToken = default)
     {
-        if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.DepartmentsRepresentative.DepartmentRepDelete))
-            return ServiceResult<bool>.Fail("Unauthorized and/or you don't have the required permission");
+        if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.DepartmentRepresentative.Delete))
+            throw new UnauthorizedAccessException("Unauthorized");
 
         if (id <= 0)
-            return ServiceResult<bool>.Fail("Invalid id");
+            throw new ArgumentException("Invalid Id", nameof(id));
 
-        return await ServiceExecutionHelper.SafeExecuteAsync(
-            async () =>
-            {
-                var deleted = await repository.DeleteAsync(id, cancellationToken);
-                return !deleted ? throw new InvalidOperationException("Not found") : true;
-            },
-            "Failed to delete department representative.");
+        var deleted = await repository.DeleteAsync(id, cancellationToken);
+        return !deleted ? throw new InvalidOperationException("Not found") : true;
     }
 
     // Validation helper
     private static bool ValidateDto<T>(T dto, out List<ValidationResult> results)
     {
         var context = new ValidationContext(dto!);
-        results = new List<ValidationResult>();
+        results = [];
         return Validator.TryValidateObject(dto!, context, results, true);
     }
 }

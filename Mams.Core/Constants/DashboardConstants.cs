@@ -10,15 +10,28 @@ public static class DashboardConstants
 {
     public static class Categories
     {
-        public const string General = "general";
-        public const string Management = "management";
-        public const string Settings = "settings";
+        public const string General = "general"; // general category for common dashboard items for users
+        public const string Management = "management"; // management category for admin and management related dashboard items
+        public const string Settings = "settings"; // settings category for configuration and setup related dashboard items
     }
 
     public static class Labels
     {
         public const string Dashboard = "dashboard";
         public const string Asset = "asset";
+        public const string User = "user";
+        public const string Report = "report";
+        public const string Department = "department";
+        public const string DepartmentRepresentative = "department_representative";
+
+        // Settings related labels
+        public const string EmailTemplate = "email_template";
+        public const string SystemEmail = "system_email";
+        public const string Notification = "notification";
+        public const string AdminEmailAddress = "admin_email_address";
+        public const string SystemSettings = "system_settings";
+        public const string License = "license";
+
     }
 
     public static class Actions
@@ -27,6 +40,11 @@ public static class DashboardConstants
         public const string Create = "create";
         public const string Edit = "edit";
         public const string Delete = "delete";
+        public const string Export = "export";
+        public const string Import = "import";
+        public const string Approve = "approve";
+        public const string Reject = "reject";
+        public const string Manage = "manage";
     }
 
     public static IReadOnlyList<string> GetAllDashboardCategories() =>
@@ -49,4 +67,42 @@ public static class DashboardConstants
         Actions.Delete,
         Actions.Read,
     ];
+
+    // Mapping : which labels are associated with which categories
+    public static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> LabelsByCategory =
+        new Dictionary<string, IReadOnlyList<string>>
+        {
+            { Categories.General, [ Labels.Dashboard, Labels.Asset, Labels.User, Labels.Report,Labels.Department, Labels.DepartmentRepresentative] },
+            { Categories.Management, [ Labels.Dashboard, Labels.Asset, Labels.User, Labels.Report,Labels.Department, Labels.DepartmentRepresentative] },
+            { Categories.Settings, [ Labels.EmailTemplate, Labels.SystemEmail, Labels.Notification, Labels.AdminEmailAddress, Labels.SystemSettings, Labels.License]},
+        };
+
+    // Mapping : which actions are associated with which labels & categories
+    public static readonly IReadOnlyDictionary<(string Category, string Label), IReadOnlyList<string>> ActionsByLabelAndCategory =
+        new Dictionary<(string, string), IReadOnlyList<string>>
+        {
+            // General Category
+            {(Categories.General, Labels.Dashboard), [Actions.Read]},
+            {(Categories.General, Labels.Asset), [Actions.Read]},
+            {(Categories.General, Labels.User), [Actions.Read]},
+            {(Categories.General, Labels.Report), [Actions.Read]},
+            {(Categories.General, Labels.Department), [Actions.Read]},
+            {(Categories.General, Labels.DepartmentRepresentative), [Actions.Read]},
+
+            // Management Category
+            {(Categories.Management, Labels.Dashboard), [Actions.Manage]},
+            {(Categories.Management, Labels.Asset), [Actions.Create, Actions.Edit, Actions.Delete]},
+            {(Categories.Management, Labels.User), [Actions.Create, Actions.Edit, Actions.Delete]},
+            {(Categories.Management, Labels.Report), [Actions.Create, Actions.Edit, Actions.Delete, Actions.Export]},
+            {(Categories.Management, Labels.Department), [Actions.Create, Actions.Edit, Actions.Delete]},
+            {(Categories.Management, Labels.DepartmentRepresentative), [Actions.Create, Actions.Edit, Actions.Delete]},
+            
+            // Settings Category
+            {(Categories.Settings, Labels.EmailTemplate), [Actions.Manage]},
+            {(Categories.Settings, Labels.SystemEmail),  [Actions.Manage]},
+            {(Categories.Settings, Labels.Notification),  [Actions.Manage]},
+            {(Categories.Settings, Labels.AdminEmailAddress),  [Actions.Manage]},
+            {(Categories.Settings, Labels.SystemSettings),  [Actions.Manage]},
+            {(Categories.Settings, Labels.License),  [Actions.Manage]},
+        };
 }

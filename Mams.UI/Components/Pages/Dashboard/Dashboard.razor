@@ -1,10 +1,12 @@
-﻿@* DashboardList.razor *@
+﻿@* Dashboard.razor *@
+
 @page "/user/dashboard"
+
 @attribute [Authorize]
 
 @using System.Globalization
 @using Mams.Core.Dtos
-@using Mams.Core.Results
+
 @inject AuthenticationStateProvider AuthStateProvider
 @inject NavigationManager Nav
 @inject IDashboardService DashboardService
@@ -25,8 +27,7 @@ else if (!dashboardCards.Any())
         <div class="row">
             <div class="col-12">
                 <div class="alert alert-warning">
-                    <h3 class="alert-heading">Not Authorized!</h3>
-                    <p>You do not have the required permissions.</p>
+                    <h3 class="alert-heading">No Dashboard Available!</h3>
                     <p>Please contact your administrator.</p>
                 </div>
             </div>
@@ -44,7 +45,7 @@ else
                                     .OrderBy(g => g.Key))
                     {
                         <h4 class="mb-3 text-primary">
-                            @CultureInfo.CurrentCulture.TextInfo.ToTitleCase(categoryGroup.Key)
+                            @ToTitle(categoryGroup.Key)
                         </h4>
                         <div class="row">
                             @foreach (var card in categoryGroup
@@ -58,11 +59,11 @@ else
                                                      class="text-decoration-none text-dark"
                                                      aria-label="@card.Label">
                                                 <i class="@card.Icon display-4 d-block mb-3"></i>
-                                                <h4 class="card-title fw-bold text-nowrap">
-                                                    @CultureInfo.CurrentCulture.TextInfo.ToTitleCase(card.Label)
+                                                <h4 class="card-title fw-bold card-label">
+                                                    @ToTitle(card.Label)
                                                 </h4>
                                                 <h5 class="card-subtitle fw-bold text-nowrap">
-                                                    @CultureInfo.CurrentCulture.TextInfo.ToTitleCase(card.Action)
+                                                    @ToTitle(card.Action)
                                                 </h5>
                                             </NavLink>
                                         </div>
@@ -85,25 +86,21 @@ else
     {
         try
         {
-            var authState = await AuthStateProvider.GetAuthenticationStateAsync();
-            var user = authState.User;
-
-            var result = await DashboardService.GetDashboardCardsAsync(user);
-
-            if (result.Success && result.Data is not null)
-            {
-                dashboardCards = result.Data;
-            }
-            else
-            {
-                errorMessage = string.Join("; ", result.Errors);
-                dashboardCards = new List<DashboardReadDto>(); // keep UI consistent
-            }
+            var user = (await AuthStateProvider.GetAuthenticationStateAsync()).User;
+            dashboardCards = await DashboardService.GetDashboardCardsAsync(user);
         }
-        catch (Exception )
+        catch (Exception ex)
         {
-            errorMessage = "An unexpected error occurred while loading the dashboard.";
-            // Optionally log ex
+            errorMessage = $"Error loading dashboard: {ex.Message}";
         }
     }
+
+    private string ToTitle(string? input) =>
+      string.IsNullOrWhiteSpace(input)
+      ? string.Empty
+      : CultureInfo.CurrentCulture.TextInfo.ToTitleCase(input
+                                                            .Replace("-", " ")
+                                                            .Replace("_", " "))
+                                                            .Replace(".", " ")
+                                                            .Trim();
 }

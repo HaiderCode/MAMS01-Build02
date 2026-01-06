@@ -1,13 +1,13 @@
 // DashboardService.cs
-using System.ComponentModel.DataAnnotations;
-using System.Security.Claims;
 
 using Mams.Core.Constants;
 using Mams.Core.Dtos;
-using Mams.Core.Results;
 using Mams.Core.Security;
 using Mams.Data.Repositories;
 using Mams.Service.Interfaces;
+
+using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
 
 namespace Mams.Service.Services;
 
@@ -18,114 +18,73 @@ namespace Mams.Service.Services;
 /// </summary>
 public sealed class DashboardService(IDashboardRepository repository) : IDashboardService
 {
-    public Task<ServiceResult<DashboardReadDto>> GetDashboardCardByIdAsync(int id, CancellationToken cancellationToken = default)
+    public async Task<DashboardReadDto> GetDashboardCardByIdAsync(ClaimsPrincipal user, int id, CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
-    }
+        if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.Dashboard.View))
+            throw new UnauthorizedAccessException("Unauthorized");
 
-    public async Task<ServiceResult<List<DashboardReadDto>>> GetDashboardCardsAsync(
-        ClaimsPrincipal user,
-        CancellationToken cancellationToken = default)
-    {
-        if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.Settings.Dashboard))
-            return ServiceResult<List<DashboardReadDto>>.Fail("Unauthorized");
-
-        return await ServiceExecutionHelper.SafeExecuteAsync(
-            async () =>
-            {
-                var all = await repository.GetAllAsync(cancellationToken);
-
-                var permissions = user.Claims
-                    .Where(c => c.Type == ClaimTypesConstants.Permission)
-                    .Select(c => c.Value)
-                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-                var filtered = all.Where(dc => dc.Enabled && permissions.Contains(dc.OwnerPermission)).ToList();
-                return filtered;
-            },
-            "Failed to load dashboard cards.");
-    }
-
-    public async Task<ServiceResult<DashboardReadDto>> GetDashboardCardByIdAsync(
-        ClaimsPrincipal user,
-        int id,
-        CancellationToken cancellationToken = default)
-    {
         if (id <= 0)
-            return ServiceResult<DashboardReadDto>.Fail("Invalid id");
+            throw new ArgumentException("Invalid Id", nameof(id));
 
-        return await ServiceExecutionHelper.SafeExecuteAsync(
-            async () =>
-            {
-                var card = await repository.GetByIdAsync(id, cancellationToken);
-                return card is null ? throw new InvalidOperationException("Not found") : card;
-            },
-            "Failed to load dashboard card.");
+        var card = await repository.GetByIdAsync(id, cancellationToken);
+        return card is null ? throw new InvalidOperationException("Not found") : card;
     }
 
-    public async Task<ServiceResult<DashboardReadDto>> CreateDashboardCardAsync(
-        ClaimsPrincipal user,
-        DashboardCreateDto newCard,
-        CancellationToken cancellationToken = default)
+    public async Task<List<DashboardReadDto>> GetDashboardCardsAsync(ClaimsPrincipal user, CancellationToken cancellationToken = default)
     {
-        if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.Settings.Dashboard))
-            return ServiceResult<DashboardReadDto>.Fail("Unauthorized");
+        if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.Dashboard.View))
+            throw new UnauthorizedAccessException("Unauthorized");
+
+        var all = await repository.GetAllAsync(cancellationToken);
+
+        var permissions = user.Claims
+                   .Where(c => c.Type == ClaimTypesConstants.Permission)
+                   .Select(c => c.Value)
+                   .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        return [.. all.Where(dc => dc.Enabled && permissions.Contains(dc.OwnerPermission))];
+    }
+
+    public async Task<DashboardReadDto> CreateDashboardCardAsync(ClaimsPrincipal user, DashboardCreateDto newCard, CancellationToken cancellationToken = default)
+    {
+        if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.Dashboard.Create))
+            throw new UnauthorizedAccessException("Unauthorized");
 
         if (!ValidateDto(newCard, out var results))
-            return ServiceResult<DashboardReadDto>.Fail([.. results.Select(r => r.ErrorMessage ?? "Invalid")]);
+            throw new ValidationException(string.Join("; ", results.Select(r => r.ErrorMessage ?? "Invalid")));
 
-        return await ServiceExecutionHelper.SafeExecuteAsync(
-            () => repository.AddAsync(newCard, cancellationToken),
-            "Failed to create dashboard card.");
+        return await repository.AddAsync(newCard, cancellationToken);
     }
 
-    public async Task<ServiceResult<DashboardReadDto>> UpdateDashboardCardAsync(
-        ClaimsPrincipal user,
-        DashboardUpdateDto updatedCard,
-        CancellationToken cancellationToken = default)
+    public async Task<DashboardReadDto> UpdateDashboardCardAsync(ClaimsPrincipal user, DashboardUpdateDto updatedCard, CancellationToken cancellationToken = default)
     {
-        if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.Settings.Dashboard))
-            return ServiceResult<DashboardReadDto>.Fail("Unauthorized");
+        if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.Dashboard.Edit))
+            throw new UnauthorizedAccessException("Unauthorized");
 
         if (!ValidateDto(updatedCard, out var results))
-            return ServiceResult<DashboardReadDto>.Fail([.. results.Select(r => r.ErrorMessage ?? "Invalid")]);
+            throw new ValidationException(string.Join("; ", results.Select(r => r.ErrorMessage ?? "Invalid")));
 
-        return await ServiceExecutionHelper.SafeExecuteAsync(
-            async () =>
-            {
-                var updated = await repository.UpdateAsync(updatedCard, cancellationToken);
-                return updated is null ? throw new InvalidOperationException("Not found") : updated;
-            },
-            "Failed to update dashboard card.");
+        var updated = await repository.UpdateAsync(updatedCard, cancellationToken);
+        return updated is null ? throw new InvalidOperationException("Not found") : updated;
     }
 
-    public async Task<ServiceResult<bool>> DeleteDashboardCardAsync(
-        ClaimsPrincipal user,
-        int id,
-        CancellationToken cancellationToken = default)
+    public async Task<bool> DeleteDashboardCardAsync(ClaimsPrincipal user, int id, CancellationToken cancellationToken = default)
     {
-        if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.Settings.Dashboard))
-            return ServiceResult<bool>.Fail("Unauthorized");
+        if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.Dashboard.Delete))
+            throw new UnauthorizedAccessException("Unauthorized");
 
         if (id <= 0)
-            return ServiceResult<bool>.Fail("Invalid id");
+            throw new ArgumentException("Invalid Id", nameof(id));
 
-        return await ServiceExecutionHelper.SafeExecuteAsync(
-            async () =>
-            {
-                var deleted = await repository.DeleteAsync(id, cancellationToken);
-                return !deleted ? throw new InvalidOperationException("Not found") : true;
-            },
-            "Failed to delete dashboard card.");
+        var deleted = await repository.DeleteAsync(id, cancellationToken);
+        return !deleted ? throw new InvalidOperationException("Not found") : true;
     }
 
     // Validation helper
     private static bool ValidateDto<T>(T dto, out List<ValidationResult> results)
     {
         var context = new ValidationContext(dto!);
-        results = new List<ValidationResult>();
+        results = [];
         return Validator.TryValidateObject(dto!, context, results, true);
     }
-
-   
 }

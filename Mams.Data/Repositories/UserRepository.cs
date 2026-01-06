@@ -5,6 +5,8 @@ using Mams.Core.Entities;
 
 using Microsoft.EntityFrameworkCore;
 
+using System.Globalization;
+
 namespace Mams.Data.Repositories
 {
     /// <summary>
@@ -15,39 +17,39 @@ namespace Mams.Data.Repositories
     {
         public async Task<UserReadDto?> GetByEmailAsync(string normalizedEmail, CancellationToken cancellationToken = default)
         {
-            UserEntity? user = await db.Users
+            var user = await db.Users
                 .AsNoTracking()
-                .FirstOrDefaultAsync(u => u.EmailNormalized == normalizedEmail, cancellationToken);
+                .SingleOrDefaultAsync(u => u.EmailNormalized == normalizedEmail, cancellationToken);
 
             if (user is null) return null;
 
             return new UserReadDto
             {
                 Id = user.Id,
-                FirstName = user.FirstName ?? string.Empty,
-                LastName = user.LastName ?? string.Empty,
-                Email = user.Email ?? string.Empty,
+                FirstName = NormalizeRequired(user.FirstName),
+                LastName = NormalizeRequired(user.LastName),
+                Email = NormalizeRequired(user.Email),
                 ActiveState = user.ActiveState,
                 UserConfirmed = user.UserConfirmed,
-                Title = user.Title?.Trim(),
-                Position = user.Position?.Trim()
+                Title = NormalizeOptional(user.Title),
+                Position = NormalizeOptional(user.Position)
             };
         }
 
         public async Task<UserAuthorizationDto?> GetFullAuthUserAsync(string normalizedEmail, CancellationToken cancellationToken = default)
         {
-            UserEntity? user = await db.Users
+            var user = await db.Users
                 .Include(u => u.RoleEntity)
                     .ThenInclude(r => r.RolePermissionEntities)
                         .ThenInclude(rp => rp.PermissionEntity)
                 .Include(u => u.UserPermissionEntities)
                     .ThenInclude(up => up.PermissionEntity)
                 .AsNoTracking()
-                .FirstOrDefaultAsync(u => u.EmailNormalized == normalizedEmail, cancellationToken);
+                .SingleOrDefaultAsync(u => u.EmailNormalized == normalizedEmail, cancellationToken);
 
             if (user is null) return null;
 
-            RoleEntity? role = user.RoleEntity;
+            var role = user.RoleEntity;
 
             List<PermissionReadDto> rolePermissionDtos = role?.RolePermissionEntities
                 ?.Select(rp =>
@@ -60,7 +62,7 @@ namespace Mams.Data.Repositories
                     };
                 })
                 ?.ToList()
-                ?? new List<PermissionReadDto>();
+                ?? [];
 
             List<PermissionReadDto> directPermissionDtos = user.UserPermissionEntities
                 ?.Select(up =>
@@ -73,9 +75,9 @@ namespace Mams.Data.Repositories
                     };
                 })
                 ?.ToList()
-                ?? new List<PermissionReadDto>();
+                ?? [];
 
-            RoleReadDto roleDto = new RoleReadDto
+            RoleReadDto roleDto = new()
             {
                 Id = role?.Id ?? 0,
                 RoleName = (role?.RoleName ?? string.Empty).Trim().ToLowerInvariant(),
@@ -85,9 +87,9 @@ namespace Mams.Data.Repositories
             return new UserAuthorizationDto
             {
                 Id = user.Id,
-                FirstName = user.FirstName ?? string.Empty,
-                MiddleName = user.MiddleName ?? string.Empty,
-                LastName = user.LastName ?? string.Empty,
+                FirstName = NormalizeRequired(user.FirstName),
+                MiddleName = NormalizeRequired(user.MiddleName),
+                LastName = NormalizeRequired(user.LastName),
                 Email = user.Email ?? string.Empty,
                 PasswordHash = user.PasswordHash ?? string.Empty,
                 ActiveState = user.ActiveState,
@@ -98,5 +100,12 @@ namespace Mams.Data.Repositories
                 DirectPermissionsReadDto = directPermissionDtos
             };
         }
+
+        // Normalization helpers
+        private static string NormalizeRequired(string? value)
+            => CultureInfo.CurrentCulture.TextInfo.ToTitleCase((value ?? string.Empty).Trim());
+
+        private static string? NormalizeOptional(string? value)
+            => string.IsNullOrWhiteSpace(value) ? null : CultureInfo.CurrentCulture.TextInfo.ToTitleCase(value.Trim());
     }
 }

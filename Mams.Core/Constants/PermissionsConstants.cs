@@ -4,76 +4,78 @@ namespace Mams.Core.Constants;
 
 /// <summary>
 /// Fine-grained permissions used in authorization policies.
+/// Globally unique names (module.action) to avoid duplicates.
 /// </summary>
 public static class PermissionsConstants
 {
-    public static class Users
+    public static class User
     {
-        public const string UserView = "user.view";
-        public const string UserCreate = "user.create";
-        public const string UserEdit = "user.edit";
-        public const string UserDelete = "user.delete";
+        public const string View = "user.view";
+        public const string Edit = "user.edit";
+        public const string Create = "user.create";
+        public const string Delete = "user.delete";
     }
 
-    public static class Departments
+    public static class Asset
     {
-        public const string DepartmentView = "department.view";
-        public const string DepartmentCreate = "department.create";
-        public const string DepartmentEdit = "department.edit";
-        public const string DepartmentDelete = "department.delete";
+        public const string View = "asset.view";
+        public const string Edit = "asset.edit";
+        public const string Create = "asset.create";
+        public const string Delete = "asset.delete";
     }
 
-    public static class DepartmentsRepresentative
+    public static class Department
     {
-        public const string DepartmentRepView = "departmentrep.view";
-        public const string DepartmentRepCreate = "departmentrep.create";
-        public const string DepartmentRepEdit = "departmentrep.edit";
-        public const string DepartmentRepDelete = "departmentrep.delete";
+        public const string View = "department.view";
+        public const string Edit = "department.edit";
+        public const string Create = "department.create";
+        public const string Delete = "department.delete";
     }
 
-    public static class Reports
+    public static class DepartmentRepresentative
     {
-        public const string ReportView = "report.view";
-        public const string ReportCreate = "report.create";
-        public const string ReportEdit = "report.edit";
-        public const string ReportDelete = "report.delete";
-        public const string ReportExport = "report.export";
+        public const string View = "departmentRepresentative.view";
+        public const string Edit = "departmentRepresentative.edit";
+        public const string Create = "departmentRepresentative.create";
+        public const string Delete = "departmentRepresentative.delete";
     }
 
-    public static class Settings
+    public static class Report
     {
-        public const string Email = "settings.email";
-        public const string Licensing = "settings.licensing";
-        public const string Dashboard = "settings.dashboard";
+        public const string View = "report.view";
+        public const string Edit = "report.edit";
+        public const string Create = "report.create";
+        public const string Delete = "report.delete";
+        public const string Export = "report.export";
     }
 
+    public static class Dashboard
+    {
+        public const string View = "dashboard.view";
+        public const string Edit = "dashboard.edit";
+        public const string Create = "dashboard.create";
+        public const string Delete = "dashboard.delete";
+    }
+
+    public static class Setting
+    {
+        public const string EmailTemplate = "email.template";
+        public const string SystemEmail = "system.email";
+        public const string Notification = "notification";
+        public const string AdminEmailAddress = "admin.email.address";
+        public const string SystemSettings = "system.settings";
+        public const string License = "license";
+    }
 
     /// <summary>Returns all defined permissions.</summary>
     public static IReadOnlyList<string> GetAll() =>
-        [
-            Users.UserView,
-            Users.UserCreate,
-            Users.UserEdit,
-            Users.UserDelete,
-
-            Departments.DepartmentView,
-            Departments.DepartmentCreate,
-            Departments.DepartmentEdit,
-            Departments.DepartmentDelete,
-
-            DepartmentsRepresentative.DepartmentRepView,
-            DepartmentsRepresentative.DepartmentRepCreate,
-            DepartmentsRepresentative.DepartmentRepEdit,
-            DepartmentsRepresentative.DepartmentRepDelete,
-
-            Reports.ReportView,
-            Reports.ReportCreate,
-            Reports.ReportEdit,
-            Reports.ReportDelete,
-            Reports.ReportExport,
-
-            Settings.Email,
-            Settings.Licensing,
-            Settings.Dashboard,
-        ];
+    [
+        User.View, User.Edit, User.Create, User.Delete,
+        Asset.View, Asset.Edit, Asset.Create, Asset.Delete,
+        Department.View, Department.Edit, Department.Create, Department.Delete,
+        DepartmentRepresentative.View, DepartmentRepresentative.Edit, DepartmentRepresentative.Create, DepartmentRepresentative.Delete,
+        Dashboard.View, Dashboard.Edit, Dashboard.Create, Dashboard.Delete,
+        Report.View, Report.Edit, Report.Create, Report.Delete, Report.Export,
+        Setting.EmailTemplate, Setting.SystemEmail, Setting.Notification, Setting.AdminEmailAddress, Setting.SystemSettings, Setting.License,
+    ];
 }

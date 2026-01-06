@@ -58,3 +58,13 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+
+/*Custom CSS*/
+
+.card-label {
+    display: block;
+    word-wrap: break-word; /* wrapping */
+    white-space: normal; /* wrapping */
+    max-width: 100%; /* keep inside card */
+}
