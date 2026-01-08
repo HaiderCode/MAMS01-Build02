@@ -2,8 +2,6 @@
 
 using Mams.Core.Dtos;
 
-using System.Security.Claims;
-
 namespace Mams.Data.Repositories;
 
 /// <summary>

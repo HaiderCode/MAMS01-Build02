@@ -56,6 +56,11 @@ public record UserBaseDto
 
     [StringLength(50)]
     public string? Country { get; set; }
+
+    // Navigation: User Role
+    [Required]
+    public int RoleId { get; set; }
+    public RoleBaseDto? Role { get; set; }
 }
 
 // Create Dto
@@ -86,4 +91,6 @@ public sealed record UserReadDto
     public bool UserConfirmed { get; init; }
     public string? Title { get; init; }
     public string? Position { get; init; }
+    public int RoleId { get; set; }
+    public RoleBaseDto? Role { get; set; }
 }

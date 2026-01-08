@@ -7,7 +7,7 @@ using System.ComponentModel.DataAnnotations;
 namespace Mams.Core.Entities;
 
 /// <summary>
-/// Represents a role (e.g., Admin, SuperUser, User).
+/// Represents a role (e.g., Admin, Superuser, User).
 /// Roles group permissions and can be assigned to users.
 /// </summary>
 [Index(nameof(RoleName), IsUnique = true)]

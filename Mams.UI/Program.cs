@@ -8,7 +8,6 @@ using Mams.Service.Services;
 using Mams.UI.Components;
 
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 
 namespace Mams.UI;
@@ -50,7 +49,7 @@ public static class Program
                 options.Cookie.Name = "MAMS.Auth";
                 options.LoginPath = "/login";
                 options.LogoutPath = "/logout";
-                options.AccessDeniedPath = "/";
+                options.AccessDeniedPath = "/accessdenied";
                 options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
                 options.SlidingExpiration = true;
                 options.Cookie.SameSite = SameSiteMode.Lax;

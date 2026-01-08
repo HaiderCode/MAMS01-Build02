@@ -32,7 +32,7 @@ public record DashboardBaseDto
     public string Route { get; set; } = string.Empty;
 
     // Permission required to view or use this card.
-    [Required, StringLength(200)]
+    [Required, StringLength(200), Display(Name = "Owner Permission")]
     [RegularExpression(@"^\S.*$", ErrorMessage = "Owner Permission cannot start with whitespace.")]
     public string OwnerPermission { get; set; } = string.Empty;
 

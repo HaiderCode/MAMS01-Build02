@@ -5,8 +5,6 @@ using Mams.Core.Entities;
 
 using Microsoft.EntityFrameworkCore;
 
-using System.Linq.Expressions;
-
 namespace Mams.Data.Repositories
 {
     /// <summary>

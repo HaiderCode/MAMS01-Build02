@@ -95,7 +95,7 @@ else
     {
         try
         {
-            var user = (await AuthStateProvider.GetAuthenticationStateAsync()).User;
+            user = (await AuthStateProvider.GetAuthenticationStateAsync()).User;
             departmentReps = await DepartmentRepService.GetAllDepartmentRepresentativesAsync(user);
         }
         catch (Exception ex)

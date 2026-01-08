@@ -7,7 +7,7 @@ namespace Mams.Core.Dtos;
 // Base record
 public record DepartmentRepresentativeBaseDto
 {
-    [Required, StringLength(255), Display(Name ="Full Name")]
+    [Required, StringLength(255), Display(Name = "Full Name")]
     [RegularExpression(@"^\S.*$", ErrorMessage = "Full name cannot start with whitespace.")]
     public string FullName { get; set; } = string.Empty;
 

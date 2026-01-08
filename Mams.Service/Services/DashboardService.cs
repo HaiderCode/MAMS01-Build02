@@ -2,7 +2,7 @@
 
 using Mams.Core.Constants;
 using Mams.Core.Dtos;
-using Mams.Core.Security;
+using Mams.Core.Helpers;
 using Mams.Data.Repositories;
 using Mams.Service.Interfaces;
 
@@ -43,6 +43,16 @@ public sealed class DashboardService(IDashboardRepository repository) : IDashboa
                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         return [.. all.Where(dc => dc.Enabled && permissions.Contains(dc.OwnerPermission))];
+    }
+
+    public async Task<List<DashboardReadDto>> GetDashboardCardsIgnoreStatusAsyncnc(ClaimsPrincipal user, CancellationToken cancellationToken = default)
+    {
+        if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.Dashboard.View))
+            throw new UnauthorizedAccessException("Unauthorized");
+
+        var all = await repository.GetAllAsync(cancellationToken);
+
+        return [.. all];
     }
 
     public async Task<DashboardReadDto> CreateDashboardCardAsync(ClaimsPrincipal user, DashboardCreateDto newCard, CancellationToken cancellationToken = default)
@@ -87,4 +97,6 @@ public sealed class DashboardService(IDashboardRepository repository) : IDashboa
         results = [];
         return Validator.TryValidateObject(dto!, context, results, true);
     }
+
+
 }

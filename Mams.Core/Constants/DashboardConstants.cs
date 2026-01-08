@@ -90,7 +90,7 @@ public static class DashboardConstants
             {(Categories.General, Labels.DepartmentRepresentative), [Actions.Read]},
 
             // Management Category
-            {(Categories.Management, Labels.Dashboard), [Actions.Manage]},
+            {(Categories.Management, Labels.Dashboard), [Actions.Create,Actions.Edit, Actions.Delete]},
             {(Categories.Management, Labels.Asset), [Actions.Create, Actions.Edit, Actions.Delete]},
             {(Categories.Management, Labels.User), [Actions.Create, Actions.Edit, Actions.Delete]},
             {(Categories.Management, Labels.Report), [Actions.Create, Actions.Edit, Actions.Delete, Actions.Export]},

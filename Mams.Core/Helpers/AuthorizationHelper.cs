@@ -3,7 +3,7 @@ using Mams.Core.Constants;
 
 using System.Security.Claims;
 
-namespace Mams.Core.Security
+namespace Mams.Core.Helpers
 {
     /// <summary>
     /// Provides reusable authorization checks for roles and permissions.

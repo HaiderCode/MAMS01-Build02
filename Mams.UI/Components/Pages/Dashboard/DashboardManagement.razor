@@ -13,7 +13,7 @@
 
 @using System.Security.Claims
 
-@attribute [Authorize(Roles = RolesConstants.Admin + "," + RolesConstants.SuperUser)]
+@attribute [Authorize(Roles = RolesConstants.Admin + "," + RolesConstants.Superuser)]
 
 <PageTitle>Dashboard Management</PageTitle>
 
@@ -35,11 +35,19 @@
                         <p><strong>Category:</strong> @ToTitle(deleteDto.Category)</p>
                         <p><strong>Label:</strong> @ToTitle(deleteDto.Label)</p>
                         <p><strong>Action:</strong> @ToTitle(deleteDto.Action)</p>
-                        @deleteDto.Enabled ? <p><strong>Status:</strong> Enabled</p> : <p><strong>Status:</strong> Disabled</p>
+                        @if (deleteDto.Enabled)
+                        {
+                            <p><strong>Status:</strong> Enabled</p>
+                        }
+                        else
+                        {
+                            <p><strong>Status:</strong> Disabled</p>
+                        }
+
                         <p><strong>Icon:</strong> <i class="@deleteDto.Icon"></i></p>
                         <p><strong>Route:</strong> @ToTitle(deleteDto.Route)</p>
                         <p><strong>Owner Permission:</strong> @ToTitle(deleteDto.OwnerPermission)</p>
-                        <p>Are you sure you want to delete this representative?</p>
+                        <p>Are you sure you want to delete this dashboard card?</p>
                     </div>
 
                     <div class="d-flex justify-content-between mt-3">
@@ -121,7 +129,6 @@
 
                         <div class="mb-3">
                             <label for="ownerPermission" class="form-label">Owner Permission</label>
-                            @* <InputText readonly id="ownerPermission" class="form-control" Value="@ToTitle(dashboardCard.OwnerPermission)" /> *@
                             <input type="text"
                                    id="ownerPermission"
                                    class="form-control"

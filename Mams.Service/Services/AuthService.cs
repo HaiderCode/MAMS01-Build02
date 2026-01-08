@@ -58,19 +58,19 @@ public class AuthService(IUserRepository userRepository, IHttpContextAccessor ht
         {
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new(ClaimTypes.Name, $"{user.FirstName} {user.LastName}".Trim()),
-            new(ClaimTypes.Email, user.Email),
-            new("ActiveState", user.ActiveState.ToString().ToLowerInvariant()),
-            new("UserConfirmed", user.UserConfirmed.ToString().ToLowerInvariant())
+            new(ClaimTypes.Email, user.Email.Trim().ToLowerInvariant()),
+            new("ActiveState", user.ActiveState.ToString().Trim().ToLowerInvariant()),
+            new("UserConfirmed", user.UserConfirmed.ToString().Trim().ToLowerInvariant())
         };
 
         if (user.Role is not null)
         {
-            claims.Add(new Claim(ClaimTypes.Role, user.Role.RoleName));
+            claims.Add(new Claim(ClaimTypes.Role, user.Role.RoleName.Trim().ToLowerInvariant()));
         }
 
         // Merge role-based and direct permissions, then deduplicate
-        var rolePerms = user.RolePermissionsReadDto ?? new List<PermissionReadDto>();
-        var directPerms = user.DirectPermissionsReadDto ?? new List<PermissionReadDto>();
+        var rolePerms = user.RolePermissionsReadDto ?? [];
+        var directPerms = user.DirectPermissionsReadDto ?? [];
 
         var allPermissions = rolePerms.Select(p => p.PermissionName)
             .Concat(directPerms.Select(p => p.PermissionName))
@@ -79,7 +79,7 @@ public class AuthService(IUserRepository userRepository, IHttpContextAccessor ht
 
         foreach (var permName in allPermissions)
         {
-            claims.Add(new Claim(ClaimTypesConstants.Permission, permName));
+            claims.Add(new Claim(ClaimTypesConstants.Permission, permName.Trim().ToLowerInvariant()));
         }
 
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
@@ -100,6 +100,7 @@ public class AuthService(IUserRepository userRepository, IHttpContextAccessor ht
         return new AuthResultDto
         {
             Success = true,
+            Unauthorized = false,
             User = new UserReadDto
             {
                 Id = user.Id,
@@ -108,6 +109,8 @@ public class AuthService(IUserRepository userRepository, IHttpContextAccessor ht
                 Email = user.Email,
                 ActiveState = user.ActiveState,
                 UserConfirmed = user.UserConfirmed,
+                RoleId = user.RoleId,
+                Role = user.Role ?? null,
             }
         };
     }

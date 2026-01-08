@@ -1,43 +1,77 @@
 @* Home.razor *@
-@*Acting as landing page*@
-
 @page "/"
 
 @inject AuthenticationStateProvider AuthStateProvider
-@inject NavigationManager Navigation
 
 <PageTitle>Home</PageTitle>
 
 <div class="container-fluid mt-4">
     <div class="row">
         <div class="col-12">
-            <h1 class="mb-3">Loading...</h1>
-            <p class="text-muted">Checking your authentication status, please wait.</p>
+            @if (isLoading)
+            {
+                <h1 class="mb-3">Loading...</h1>
+                <p class="text-muted">Checking your authentication status, please wait.</p>
+            }
+            else if (isAuthenticated)
+            {
+                <h1 class="mb-3">Welcome, @fullName!</h1>
+                <p class="text-success">You are authenticated and authorized.</p>
+
+                <h4>Your Roles:</h4>
+                <ul>
+                    @foreach (var role in roles)
+                    {
+                        <li>@role</li>
+                    }
+                </ul>
+
+                <h4>Your Claims:</h4>
+                <ul>
+                    @foreach (var claim in claims)
+                    {
+                        <li>@claim.Type: @claim.Value</li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <h1 class="mb-3">Welcome, Guest</h1>
+                <p class="text-danger">You are not authorized. Please log in.</p>
+            }
         </div>
     </div>
 </div>
 
 @code {
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        //await Task.Delay(5000); // Simulate a delay for demonstration purposes)
-        if (firstRender)
-        {
-            var authState = await AuthStateProvider.GetAuthenticationStateAsync();
-            var user = authState.User;
+    private bool isLoading = true;
+    private bool isAuthenticated = false;
+    private string fullName = string.Empty;
+    private List<string> roles = new();
+    private List<System.Security.Claims.Claim> claims = new();
 
-            if (user.Identity is { IsAuthenticated: true } &&
-                user.HasClaim("ActiveState", "true") &&
-                user.HasClaim("UserConfirmed", "true"))
-            {
-                // Redirect authenticated, active, confirmed users to user-dashboard
-                Navigation.NavigateTo("/user/dashboard", forceLoad: true);
-            }
-            else
-            {
-                // Redirect unauthenticated or inactive users to login
-                Navigation.NavigateTo("/login?error=unauthorized", forceLoad: true);
-            }
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        isAuthenticated = user.Identity?.IsAuthenticated ?? false;
+
+        if (isAuthenticated)
+        {
+            // Full name: prefer "name" claim, fallback to Identity.Name
+            fullName = user.FindFirst("name")?.Value ?? user.Identity?.Name ?? "Unknown";
+
+            // Roles
+            roles = user.Claims
+                        .Where(c => c.Type == System.Security.Claims.ClaimTypes.Role)
+                        .Select(c => c.Value)
+                        .ToList();
+
+            // All claims
+            claims = user.Claims.ToList();
         }
+
+        isLoading = false;
     }
 }

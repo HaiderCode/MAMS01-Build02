@@ -30,7 +30,7 @@ public sealed class DatabaseInitializerService(IServiceProvider serviceProvider)
             {
                 if (!await db.Roles.AnyAsync(r => r.RoleName == roleName, cancellationToken))
                 {
-                    await db.Roles.AddAsync(new RoleEntity { RoleName = roleName }, cancellationToken);
+                    await db.Roles.AddAsync(new RoleEntity { RoleName = roleName.Trim().ToLowerInvariant() }, cancellationToken);
                 }
             }
 
@@ -39,7 +39,7 @@ public sealed class DatabaseInitializerService(IServiceProvider serviceProvider)
             {
                 if (!await db.Permissions.AnyAsync(p => p.PermissionName == permName, cancellationToken))
                 {
-                    await db.Permissions.AddAsync(new PermissionEntity { PermissionName = permName }, cancellationToken);
+                    await db.Permissions.AddAsync(new PermissionEntity { PermissionName = permName.Trim().ToLowerInvariant() }, cancellationToken);
                 }
             }
 
@@ -52,6 +52,11 @@ public sealed class DatabaseInitializerService(IServiceProvider serviceProvider)
                 PermissionsConstants.User.Edit,
                 PermissionsConstants.User.Create,
                 PermissionsConstants.User.Delete,
+
+                PermissionsConstants.Asset.View,
+                PermissionsConstants.Asset.Edit,
+                PermissionsConstants.Asset.Create,
+                PermissionsConstants.Asset.Delete,
 
                 PermissionsConstants.Department.View,
                 PermissionsConstants.Department.Edit,
@@ -83,10 +88,14 @@ public sealed class DatabaseInitializerService(IServiceProvider serviceProvider)
 
             ], cancellationToken);
 
-            await EnsureRolePermissionsAsync(db, RolesConstants.SuperUser,
+            await EnsureRolePermissionsAsync(db, RolesConstants.Superuser,
             [
-               PermissionsConstants.User.View,
+                PermissionsConstants.User.View,
                 PermissionsConstants.User.Edit,
+
+                PermissionsConstants.Asset.View,
+                PermissionsConstants.Asset.Edit,
+                PermissionsConstants.Asset.Create,
 
                 PermissionsConstants.Department.View,
                 PermissionsConstants.Department.Edit,
@@ -108,6 +117,8 @@ public sealed class DatabaseInitializerService(IServiceProvider serviceProvider)
                 PermissionsConstants.User.View,
                 PermissionsConstants.User.Edit, // enforce "self-only" at application layer
 
+                PermissionsConstants.Asset.View,
+
                 PermissionsConstants.Department.View,
 
                 PermissionsConstants.DepartmentRepresentative.View,
@@ -123,7 +134,7 @@ public sealed class DatabaseInitializerService(IServiceProvider serviceProvider)
 
             // Seed first admin dashboard action
             var dashboardExists = await db.Dashboards.AnyAsync(
-                d => d.Category == DashboardConstants.Categories.Settings &&
+                d => d.Category == DashboardConstants.Categories.Management &&
                      d.Label == DashboardConstants.Labels.Dashboard &&
                      d.Action == DashboardConstants.Actions.Create &&
                      d.Enabled,
@@ -133,7 +144,7 @@ public sealed class DatabaseInitializerService(IServiceProvider serviceProvider)
             {
                 await db.Dashboards.AddAsync(new DashboardEntity
                 {
-                    Category = DashboardConstants.Categories.Settings,
+                    Category = DashboardConstants.Categories.Management,
                     Label = DashboardConstants.Labels.Dashboard,
                     Action = DashboardConstants.Actions.Create,
                     Enabled = true,
@@ -181,7 +192,41 @@ public sealed class DatabaseInitializerService(IServiceProvider serviceProvider)
                 await db.SaveChangesAsync(cancellationToken);
             }
 
-            #region (Create default user account - FOR DEMO PURPOSES ONLY)
+            #region (Create default Superuser and User account - FOR DEMO PURPOSES ONLY)
+            // <<-------FOR DEMO PURPOSES ONLY - REMOVE IN PRODUCTION----------------------->>
+            var SuperuserRoleId = await db.Roles
+            .Where(r => r.RoleName == RolesConstants.Superuser)
+            .Select(r => r.Id)
+            .FirstAsync(cancellationToken);
+
+            var hasSuperuser = await db.Users.AnyAsync(
+                u => u.RoleEntityId == SuperuserRoleId && u.ActiveState && u.UserConfirmed,
+                cancellationToken);
+
+            if (!hasSuperuser)
+            {
+                // TODO: replace with customer info (Email & Password)
+                const string defaultUserEmail = "suser@mams.local";
+
+                // Precomputed hash for "DefaultAdmin!123"
+                const string DefaultUserPasswordHash = "iZAT21Uyg0x8ZUbSVhS2Ig==.RY9HlBP5l3iquwZQnbIeiOb6m7XPMdwRwnQOlWPbSbE=";
+
+                var defaultUser = new UserEntity
+                {
+                    FirstName = "Default",
+                    MiddleName = "System",
+                    LastName = "Superuser",
+                    Email = defaultUserEmail,
+                    EmailNormalized = defaultUserEmail.ToUpperInvariant(),
+                    PasswordHash = DefaultUserPasswordHash,
+                    ActiveState = true,
+                    UserConfirmed = true,
+                    CreatedAtUtc = DateTime.UtcNow,
+                    RoleEntityId = SuperuserRoleId
+                };
+                await db.Users.AddAsync(defaultUser, cancellationToken);
+                await db.SaveChangesAsync(cancellationToken);
+            }
 
             // <<-------FOR DEMO PURPOSES ONLY - REMOVE IN PRODUCTION----------------------->>
             var userRoleId = await db.Roles

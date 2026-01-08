@@ -11,7 +11,7 @@ public static class RolesConstants
     public const string Admin = "admin";
 
     // Super user role with elevated privileges
-    public const string SuperUser = "superUser";
+    public const string Superuser = "superuser";
 
     // Standard user role
     public const string User = "user";
@@ -20,7 +20,7 @@ public static class RolesConstants
     public static IReadOnlyList<string> GetAll() =>
         [
             Admin,
-            SuperUser,
+            Superuser,
             User,
         ];
 }
