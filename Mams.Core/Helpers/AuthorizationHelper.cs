@@ -24,13 +24,13 @@ namespace Mams.Core.Helpers
         /// </summary>
         public static bool HasPermission(ClaimsPrincipal user, string permission) =>
             BaseAuthorized(user)
-            && user.HasClaim(ClaimTypesConstants.Permission, permission);
+            && user.HasClaim(ClaimTypesConstants.Permission, permission.Trim().ToLowerInvariant());
 
         /// <summary>
         /// Checks if the user has any of the given permissions.
         /// </summary>
         public static bool HasAnyPermission(ClaimsPrincipal user, params string[] permissions) =>
             BaseAuthorized(user)
-            && permissions.Any(p => user.HasClaim(ClaimTypesConstants.Permission, p));
+            && permissions.Any(p => user.HasClaim(ClaimTypesConstants.Permission, p.Trim().ToLowerInvariant()));
     }
 }

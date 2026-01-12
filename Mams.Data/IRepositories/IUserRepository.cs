@@ -1,6 +1,6 @@
 // IUserRepository.cs
 
-namespace Mams.Data.Repositories;
+namespace Mams.Data.IRepositories;
 
 using Mams.Core.Dtos;
 

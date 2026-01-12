@@ -3,7 +3,7 @@
 using Mams.Core.Constants;
 using Mams.Core.Dtos;
 using Mams.Core.Helpers;
-using Mams.Data.Repositories;
+using Mams.Data.IRepositories;
 using Mams.Service.Interfaces;
 
 using System.ComponentModel.DataAnnotations;
@@ -97,6 +97,4 @@ public sealed class DashboardService(IDashboardRepository repository) : IDashboa
         results = [];
         return Validator.TryValidateObject(dto!, context, results, true);
     }
-
-
 }

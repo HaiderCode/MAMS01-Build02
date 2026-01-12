@@ -14,9 +14,11 @@ public class DepartmentEntity
     [StringLength(1000)]
     public string? Description { get; set; }
 
-    public ICollection<LocationEntity> LocationEntities { get; set; } = [];
-
+    // Navigation: a department has one representative
     [Required]
     public int DepartmentRepresentativeEntityId { get; set; }
     public DepartmentRepresentativeEntity? DepartmentRepresentativeEntity { get; set; }
+
+    // Navigation: a department can have multiple locations
+    public ICollection<LocationEntity> LocationEntities { get; set; } = [];  
 }

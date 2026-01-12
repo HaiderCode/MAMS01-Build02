@@ -34,10 +34,10 @@ public static class PermissionsConstants
 
     public static class DepartmentRepresentative
     {
-        public const string View = "departmentRepresentative.view";
-        public const string Edit = "departmentRepresentative.edit";
-        public const string Create = "departmentRepresentative.create";
-        public const string Delete = "departmentRepresentative.delete";
+        public const string View = "departmentrepresentative.view";
+        public const string Edit = "departmentrepresentative.edit";
+        public const string Create = "departmentrepresentative.create";
+        public const string Delete = "departmentrepresentative.delete";
     }
 
     public static class Report

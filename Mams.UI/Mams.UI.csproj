@@ -71,9 +71,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Components\Pages\Admin\" />
-    <Folder Include="Components\Pages\Assets\" />
-    <Folder Include="Components\Pages\User\" />
     <Folder Include="Components\Shared\" />
   </ItemGroup>
 

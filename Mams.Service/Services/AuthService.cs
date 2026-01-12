@@ -2,7 +2,7 @@
 
 using Mams.Core.Constants;
 using Mams.Core.Dtos;
-using Mams.Data.Repositories;
+using Mams.Data.IRepositories;
 using Mams.Service.Interfaces;
 
 using Microsoft.AspNetCore.Authentication;

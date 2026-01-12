@@ -2,6 +2,8 @@
 
 using Mams.Core.Dtos;
 using Mams.Core.Entities;
+using Mams.Core.Helpers;
+using Mams.Data.IRepositories;
 
 using Microsoft.EntityFrameworkCore;
 
@@ -13,10 +15,11 @@ namespace Mams.Data.Repositories
     /// Provides EF Core data access for users.
     /// Normalizes scalar properties when projecting to DTOs.
     /// </summary>
-    public class UserRepository(MamsDbContext db) : IUserRepository
+    public class UserRepository(IDbContextFactory<MamsDbContext> contextFactory) : IUserRepository
     {
         public async Task<UserReadDto?> GetByEmailAsync(string normalizedEmail, CancellationToken cancellationToken = default)
         {
+            await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
             var user = await db.Users
                 .AsNoTracking()
                 .SingleOrDefaultAsync(u => u.EmailNormalized == normalizedEmail, cancellationToken);
@@ -26,18 +29,19 @@ namespace Mams.Data.Repositories
             return new UserReadDto
             {
                 Id = user.Id,
-                FirstName = NormalizeRequired(user.FirstName),
-                LastName = NormalizeRequired(user.LastName),
-                Email = NormalizeRequired(user.Email),
+                FirstName = FormatTextHelper.NormalizeRequired(user.FirstName),
+                LastName = FormatTextHelper.NormalizeRequired(user.LastName),
+                Email = FormatTextHelper.NormalizeRequired(user.Email),
                 ActiveState = user.ActiveState,
                 UserConfirmed = user.UserConfirmed,
-                Title = NormalizeOptional(user.Title),
-                Position = NormalizeOptional(user.Position)
+                Title = FormatTextHelper.NormalizeOptional(user.Title),
+                Position = FormatTextHelper.NormalizeOptional(user.Position)
             };
         }
 
         public async Task<UserAuthorizationDto?> GetFullAuthUserAsync(string normalizedEmail, CancellationToken cancellationToken = default)
         {
+            await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
             var user = await db.Users
                 .Include(u => u.RoleEntity)
                     .ThenInclude(r => r.RolePermissionEntities)
@@ -87,9 +91,9 @@ namespace Mams.Data.Repositories
             return new UserAuthorizationDto
             {
                 Id = user.Id,
-                FirstName = NormalizeRequired(user.FirstName),
-                MiddleName = NormalizeRequired(user.MiddleName),
-                LastName = NormalizeRequired(user.LastName),
+                FirstName = FormatTextHelper.NormalizeRequired(user.FirstName),
+                MiddleName = FormatTextHelper.NormalizeRequired(user.MiddleName),
+                LastName = FormatTextHelper.NormalizeRequired(user.LastName),
                 Email = user.Email ?? string.Empty,
                 PasswordHash = user.PasswordHash ?? string.Empty,
                 ActiveState = user.ActiveState,
@@ -100,12 +104,5 @@ namespace Mams.Data.Repositories
                 DirectPermissionsReadDto = directPermissionDtos
             };
         }
-
-        // Normalization helpers
-        private static string NormalizeRequired(string? value)
-            => CultureInfo.CurrentCulture.TextInfo.ToTitleCase((value ?? string.Empty).Trim());
-
-        private static string? NormalizeOptional(string? value)
-            => string.IsNullOrWhiteSpace(value) ? null : CultureInfo.CurrentCulture.TextInfo.ToTitleCase(value.Trim());
     }
 }

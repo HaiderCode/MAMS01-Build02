@@ -2,6 +2,9 @@
 
 using Mams.Core.Dtos;
 using Mams.Core.Entities;
+using Mams.Core.Helpers;
+using Mams.Data.IRepositories;
+
 
 using Microsoft.EntityFrameworkCore;
 
@@ -12,10 +15,11 @@ namespace Mams.Data.Repositories;
 /// Handles mapping between Entity and DTO.
 /// Normalizes scalar properties before persistence (trim + lowercase for governed fields).
 /// </summary>
-public class DashboardRepository(MamsDbContext db) : IDashboardRepository
+public class DashboardRepository(IDbContextFactory<MamsDbContext> contextFactory) : IDashboardRepository
 {
     public async Task<DashboardReadDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
+        await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
         var entity = await db.Dashboards
               .AsNoTracking()
               .SingleOrDefaultAsync(d => d.Id == id, cancellationToken);
@@ -25,6 +29,7 @@ public class DashboardRepository(MamsDbContext db) : IDashboardRepository
 
     public async Task<List<DashboardReadDto>> GetAllAsync(CancellationToken cancellationToken = default)
     {
+        await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
         List<DashboardEntity> entities = await db.Dashboards
             .AsNoTracking()
             .OrderBy(d => d.Category)
@@ -37,6 +42,7 @@ public class DashboardRepository(MamsDbContext db) : IDashboardRepository
 
     public async Task<DashboardReadDto> AddAsync(DashboardCreateDto dto, CancellationToken cancellationToken = default)
     {
+        await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
         var entity = MapToEntity(dto);
         await db.Dashboards.AddAsync(entity, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
@@ -45,17 +51,18 @@ public class DashboardRepository(MamsDbContext db) : IDashboardRepository
 
     public async Task<DashboardReadDto?> UpdateAsync(DashboardUpdateDto dto, CancellationToken cancellationToken = default)
     {
+        await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
         var existing = await db.Dashboards.FindAsync([dto.Id], cancellationToken);
         if (existing is null) return null;
 
         // Normalize only scalar properties; leave navigations intact
-        existing.Category = NormalizeRequiredLower(dto.Category);
-        existing.Label = NormalizeRequiredLower(dto.Label);
-        existing.Action = NormalizeRequiredLower(dto.Action);
+        existing.Category = FormatTextHelper.NormalizeRequired(dto.Category);
+        existing.Label = FormatTextHelper.NormalizeRequired(dto.Label);
+        existing.Action = FormatTextHelper.NormalizeRequired(dto.Action);
         existing.Enabled = dto.Enabled;
-        existing.Icon = NormalizeRequiredLower(dto.Icon);           // Bootstrap icon classes are lowercase
-        existing.Route = NormalizeRequiredLower(dto.Route);         // keep route lowercase for consistency
-        existing.OwnerPermission = NormalizeRequiredLower(dto.OwnerPermission);
+        existing.Icon = FormatTextHelper.NormalizeRequired(dto.Icon);           // Bootstrap icon classes are lowercase
+        existing.Route = FormatTextHelper.NormalizeRequired(dto.Route);         // keep route lowercase for consistency
+        existing.OwnerPermission = FormatTextHelper.NormalizeRequired(dto.OwnerPermission);
         existing.DisplayOrder = dto.DisplayOrder;
 
         await db.SaveChangesAsync(cancellationToken);
@@ -64,6 +71,7 @@ public class DashboardRepository(MamsDbContext db) : IDashboardRepository
 
     public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
+        await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
         var entity = await db.Dashboards.FindAsync([id], cancellationToken);
         if (entity is null) return false;
 
@@ -75,29 +83,25 @@ public class DashboardRepository(MamsDbContext db) : IDashboardRepository
     private static DashboardReadDto MapToDto(DashboardEntity entity) => new()
     {
         Id = entity.Id,
-        Category = entity.Category,
-        Label = entity.Label,
-        Action = entity.Action,
+        Category = FormatTextHelper.ToTitleCase(entity.Category),
+        Label = FormatTextHelper.ToTitleCase(entity.Label),
+        Action = FormatTextHelper.ToTitleCase(entity.Action),
         Enabled = entity.Enabled,
-        Icon = entity.Icon,
-        Route = entity.Route,
-        OwnerPermission = entity.OwnerPermission,
+        Icon = FormatTextHelper.NormalizeRequired(entity.Icon),
+        Route = FormatTextHelper.NormalizeRequired(entity.Route),
+        OwnerPermission = FormatTextHelper.NormalizeRequired(entity.OwnerPermission),
         DisplayOrder = entity.DisplayOrder
     };
 
     private static DashboardEntity MapToEntity(DashboardBaseDto dto) => new()
     {
-        Category = NormalizeRequiredLower(dto.Category),
-        Label = NormalizeRequiredLower(dto.Label),
-        Action = NormalizeRequiredLower(dto.Action),
+        Category = FormatTextHelper.NormalizeRequired(dto.Category),
+        Label = FormatTextHelper.NormalizeRequired(dto.Label),
+        Action = FormatTextHelper.NormalizeRequired(dto.Action),
         Enabled = dto.Enabled,
-        Icon = NormalizeRequiredLower(dto.Icon),
-        Route = NormalizeRequiredLower(dto.Route),
-        OwnerPermission = NormalizeRequiredLower(dto.OwnerPermission),
+        Icon = FormatTextHelper.NormalizeRequired(dto.Icon),
+        Route = FormatTextHelper.NormalizeRequired(dto.Route),
+        OwnerPermission = FormatTextHelper.NormalizeRequired(dto.OwnerPermission),
         DisplayOrder = dto.DisplayOrder
     };
-
-    // Normalization helpers
-    private static string NormalizeRequiredLower(string? value)
-        => (value ?? string.Empty).Trim().ToLowerInvariant();
 }

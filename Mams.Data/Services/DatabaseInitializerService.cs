@@ -13,12 +13,11 @@ namespace Mams.Data.Services;
 /// Hosted service that applies migrations and seeds initial data (roles, permissions, dashboard, default admin).
 /// Uses Entities only — no dependency on Service layer.
 /// </summary>
-public sealed class DatabaseInitializerService(IServiceProvider serviceProvider) : IHostedService
+public sealed class DatabaseInitializerService(IDbContextFactory<MamsDbContext> contextFactory) : IHostedService
 {
     public async Task StartAsync(CancellationToken cancellationToken)
     {
-        using var scope = serviceProvider.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<MamsDbContext>();
+       await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
 
         try
         {

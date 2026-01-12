@@ -12,6 +12,7 @@
 
 
 @using System.Security.Claims
+@using Mams.Core.Helpers
 
 @attribute [Authorize(Roles = RolesConstants.Admin + "," + RolesConstants.Superuser)]
 
@@ -87,6 +88,8 @@
 @code {
     [Parameter] public string Mode { get; set; } = "create";
     [Parameter] public int? Id { get; set; }
+    [Parameter] public EventCallback<DepartmentRepresentativeReadDto> OnRepresentativeSelected { get; set; }
+
 
     private string NormalizedMode => Mode?.Trim().ToLowerInvariant() ?? "create";
 
@@ -118,16 +121,16 @@
                 departmentRep = new DepartmentRepresentativeUpdateDto
                 {
                     Id = exstingRep.Id,
-                    FullName = exstingRep.FullName,
-                    Position = exstingRep.Position,
-                    DepartmentRole = exstingRep.DepartmentRole
+                    FullName = FormatTextHelper.ToTitleCase(exstingRep.FullName),
+                    Position = FormatTextHelper.ToTitleCase(exstingRep.Position),
+                    DepartmentRole = FormatTextHelper.ToTitleCase(exstingRep.DepartmentRole)
                 };
             }
             editContext = new EditContext(departmentRep);
         }
         catch (Exception ex)
         {
-            errorMessage = $"Error initializing form: {ex.Message}";
+            errorMessage = $"Error: {ErrorMessageHelper.GetFriendlyMessage(ex)}";
         }
     }
 
@@ -138,15 +141,13 @@
             var user = (await AuthStateProvider.GetAuthenticationStateAsync()).User;
             if (NormalizedMode is "delete" && departmentRep is DepartmentRepresentativeUpdateDto deleteDto)
             {
-                var deleteResult = await DepartmentRepService.DeleteDepartmentRepresentativeAsync(user, deleteDto.Id);
-
-                if (deleteResult)
-                    Nav.NavigateTo("/department/representatives", forceLoad: true);
+                await DepartmentRepService.DeleteDepartmentRepresentativeAsync(user, deleteDto.Id);
+                Nav.NavigateTo("/department/representatives", forceLoad: true);
             }
         }
         catch (Exception ex)
         {
-            errorMessage = $"Error deleting department representative: {ex.Message}";
+            errorMessage = $"Error deleting department representative: {ErrorMessageHelper.GetFriendlyMessage(ex)}";
         }
     }
 
@@ -155,20 +156,30 @@
         try
         {
             var user = (await AuthStateProvider.GetAuthenticationStateAsync()).User;
+
             if (NormalizedMode is "create" && departmentRep is DepartmentRepresentativeCreateDto createDto)
             {
-                await DepartmentRepService.CreateDepartmentRepresentativeAsync(user, createDto);
-                Nav.NavigateTo("/department/representatives", forceLoad: true);
+                var created = await DepartmentRepService.CreateDepartmentRepresentativeAsync(user, createDto);
+                // Notify parent with the created representative
+                await OnRepresentativeSelected.InvokeAsync(created);
+
+                // Only navigate if this component is being used standalone
+                if (!OnRepresentativeSelected.HasDelegate)
+                    Nav.NavigateTo("/department/representatives", forceLoad: true);
             }
             else if (NormalizedMode is "edit" && departmentRep is DepartmentRepresentativeUpdateDto updateDto)
             {
-                await DepartmentRepService.UpdateDepartmentRepresentativeAsync(user, updateDto);
-                Nav.NavigateTo("/department/representatives", forceLoad: true);
+                var updated = await DepartmentRepService.UpdateDepartmentRepresentativeAsync(user, updateDto);
+                // Notify parent with the updated representative
+                await OnRepresentativeSelected.InvokeAsync(updated);
+
+                if (!OnRepresentativeSelected.HasDelegate)
+                    Nav.NavigateTo("/department/representatives", forceLoad: true);
             }
         }
         catch (Exception ex)
         {
-            errorMessage = $"Error submitting form: {ex.Message}";
+            errorMessage = $"Error in {NormalizedMode} representative: {ErrorMessageHelper.GetFriendlyMessage(ex)}";
         }
     }
 }

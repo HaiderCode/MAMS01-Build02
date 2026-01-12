@@ -1,6 +1,8 @@
 // Program.cs (Mams.UI)
+
 using Mams.Core.Constants;
 using Mams.Data;
+using Mams.Data.IRepositories;
 using Mams.Data.Repositories;
 using Mams.Data.Services;
 using Mams.Service.Interfaces;
@@ -28,8 +30,11 @@ public static class Program
         // Controllers (API endpoints for Auth, etc.)
         builder.Services.AddControllers();
 
-        // Register DbContext
-        builder.Services.AddDbContext<MamsDbContext>(options =>
+        // Register DbContext && DbContext Factory
+        //builder.Services.AddDbContext<MamsDbContext>(options =>
+        //    options.UseSqlServer(builder.Configuration.GetConnectionString("MamsDbConnection")));
+
+        builder.Services.AddDbContextFactory<MamsDbContext>(options =>
             options.UseSqlServer(builder.Configuration.GetConnectionString("MamsDbConnection")));
 
         // Hosted services (startup tasks)
@@ -69,17 +74,18 @@ public static class Program
 
         // Application Services
         builder.Services.AddHttpContextAccessor();
-        builder.Services.AddScoped<IPasswordHasherService, PasswordHasherService>();
-        builder.Services.AddScoped<IUserRepository, UserRepository>();
         builder.Services.AddScoped<IAuthService, AuthService>();
-
-        builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
-        builder.Services.AddScoped<IDashboardService, DashboardService>();
         builder.Services.AddHttpClient<IBootstrapIconService, BootstrapIconService>();
-
-        builder.Services.AddScoped<IDepartmentRepresentativeRepository, DepartmentRepresentativeRepository>();
+        builder.Services.AddScoped<IDashboardService, DashboardService>();
         builder.Services.AddScoped<IDepartmentRepresentativeService, DepartmentRepresentativeService>();
+        builder.Services.AddScoped<IDepartmentService, DepartmentService>();
+        builder.Services.AddScoped<IPasswordHasherService, PasswordHasherService>();
 
+        // Repositories
+        builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
+        builder.Services.AddScoped<IDepartmentRepository, DepartmentRepository>();
+        builder.Services.AddScoped<IDepartmentRepresentativeRepository, DepartmentRepresentativeRepository>();
+        builder.Services.AddScoped<IUserRepository, UserRepository>();
 
 
         var app = builder.Build();

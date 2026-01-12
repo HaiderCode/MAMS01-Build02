@@ -2,7 +2,7 @@
 
 using Mams.Core.Dtos;
 
-namespace Mams.Data.Repositories;
+namespace Mams.Data.IRepositories;
 
 /// <summary>
 /// Contract for dashboard persistence operations (DTO‑based).

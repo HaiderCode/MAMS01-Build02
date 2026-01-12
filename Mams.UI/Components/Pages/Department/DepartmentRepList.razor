@@ -7,6 +7,7 @@
 @using System.Globalization
 @using Mams.Core.Dtos
 @using System.Security.Claims
+@using Mams.Core.Helpers
 
 @inject AuthenticationStateProvider AuthStateProvider
 @inject NavigationManager Nav
@@ -44,7 +45,7 @@ else
                 <table class="table table-bordered mb-4">
                     <tbody>
                         <tr>
-                            <th scope="row">ID</th>
+                            <th scope="row">Id</th>
                             <th scope="row">Name</th>
                             <th scope="row">Position</th>
                             <th scope="row">Dept. Role</th>
@@ -54,27 +55,38 @@ else
                         {
                             <tr>
                                 <td>@item.Id</td>
-                                <td>@ToTitle(item.FullName)</td>
-                                <td>@ToTitle(item.Position ?? string.Empty)</td>
-                                <td>@ToTitle(item.DepartmentRole ?? string.Empty)</td>
+                                <td>@FormatTextHelper.ToTitleCase(item.FullName)</td>
+                                <td>@FormatTextHelper.ToTitleCase(item.Position)</td>
+                                <td>@FormatTextHelper.ToTitleCase(item.DepartmentRole)</td>
+
                                 <td>
-                                    @*showing the departments list that this rep responsible for*@
+
                                     @*only user has the required permission*@
-                                    @if (user is not null && user.HasClaim(ClaimTypesConstants.Permission, PermissionsConstants.Department.View))
+                                    @*If the component run standalone NOT modal*@
+                                    @if (!OnRepresentativeSelected.HasDelegate)
                                     {
-                                        <a class="btn btn-dark btn-sm me-2" href="/">Departments</a>
-                                    }
+                                        @*showing the departments list that this rep responsible for*@
+                                        @if (user is not null && user.HasClaim(ClaimTypesConstants.Permission, PermissionsConstants.Department.View))
+                                        {
+                                            // ADD REP ID As Query PARAMETER or ROUTE PARAMETER as needed
+                                            <a class="btn btn-dark btn-sm me-2" href="/departments">Departments</a>
+                                        }
 
-                                    @*the user has only edit permission can see the button*@
-                                    @if (user is not null && user.HasClaim(ClaimTypesConstants.Permission, PermissionsConstants.DepartmentRepresentative.Edit))
-                                    {
-                                        <a class="btn btn-primary btn-sm me-2" href="/department/representative/manage/edit/@item.Id">Edit</a>
-                                    }
+                                        @*the user has only edit permission can see the button*@
+                                        @if (user is not null && user.HasClaim(ClaimTypesConstants.Permission, PermissionsConstants.DepartmentRepresentative.Edit))
+                                        {
+                                            <a class="btn btn-primary btn-sm me-2" href="/department/representative/manage/edit/@item.Id">Edit</a>
+                                        }
 
-                                    @*the user has only delete permission can see the button*@
-                                    @if (user is not null && user.HasClaim(ClaimTypesConstants.Permission, PermissionsConstants.DepartmentRepresentative.Delete))
+                                        @*the user has only delete permission can see the button*@
+                                        @if (user is not null && user.HasClaim(ClaimTypesConstants.Permission, PermissionsConstants.DepartmentRepresentative.Delete))
+                                        {
+                                            <a class="btn btn-danger btn-sm me-2" href="/department/representative/manage/delete/@item.Id">Delete</a>
+                                        }
+                                    }
+                                    else
                                     {
-                                        <a class="btn btn-danger btn-sm me-2" href="/department/representative/manage/delete/@item.Id">Delete</a>
+                                        <button class="btn btn-success btn-sm" @onclick="() => OnRepresentativeSelected.InvokeAsync(item)">Select</button>
                                     }
                                 </td>
                             </tr>
@@ -90,6 +102,8 @@ else
     private List<DepartmentRepresentativeReadDto>? departmentReps;
     private string? errorMessage;
     private ClaimsPrincipal user = new();
+    [Parameter] public EventCallback<DepartmentRepresentativeReadDto> OnRepresentativeSelected { get; set; }
+
 
     protected override async Task OnInitializedAsync()
     {
@@ -100,10 +114,7 @@ else
         }
         catch (Exception ex)
         {
-            errorMessage = $"Error loading department representatives: {ex.Message}";
+            errorMessage = $"Error loading department representatives: {ErrorMessageHelper.GetFriendlyMessage(ex)}";
         }
     }
-
-    private static string ToTitle(string value) =>
-           CultureInfo.CurrentCulture.TextInfo.ToTitleCase(value?.Trim().Replace("-", " ") ?? "");
 }

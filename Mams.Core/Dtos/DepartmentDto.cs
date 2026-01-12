@@ -18,6 +18,9 @@ public record DepartmentBaseDto
 // Create DTO
 public sealed record DepartmentCreateDto : DepartmentBaseDto
 {
+    // Navigation: a department has one representative is optional to avoid validation errors on creation
+    [Display(Name = "Deparemnt Representative")]
+    public int? DepartmentRepresentativeId { get; set; }
 }
 
 // Update DTO
@@ -25,6 +28,11 @@ public sealed record DepartmentUpdateDto : DepartmentBaseDto
 {
     [Required]
     public int Id { get; set; }
+
+    // Navigation: a department has one representative is required
+    [Required]
+    [Display(Name ="Deparemnt Representative")]
+    public int DepartmentRepresentativeId { get; set; }
 }
 
 // Read DTO including associated locations
@@ -35,9 +43,6 @@ public sealed record DepartmentReadDto
     public string? Description { get; init; }
 
     // Navigation: a department has one representative
+    [Display(Name = "Deparemnt Representative")]
     public int DepartmentRepresentativeId { get; init; }
-    public DepartmentRepresentativeReadDto? DepartmentRepresentative { get; init; }
-
-    // Navigation: a department can have multiple locations
-    public IReadOnlyCollection<LocationReadDto> Locations { get; init; } = [];
 }

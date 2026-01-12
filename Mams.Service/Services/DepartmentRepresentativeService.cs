@@ -3,7 +3,7 @@
 using Mams.Core.Constants;
 using Mams.Core.Dtos;
 using Mams.Core.Helpers;
-using Mams.Data.Repositories;
+using Mams.Data.IRepositories;
 using Mams.Service.Interfaces;
 
 using System.ComponentModel.DataAnnotations;
@@ -21,7 +21,7 @@ public sealed class DepartmentRepresentativeService(IDepartmentRepresentativeRep
     public async Task<DepartmentRepresentativeReadDto> GetDepartmentRepresentativeByIdAsync(ClaimsPrincipal user, int id, CancellationToken cancellationToken = default)
     {
         if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.DepartmentRepresentative.View))
-            throw new UnauthorizedAccessException("Unauthorized");
+            throw new UnauthorizedAccessException("Unauthorized.");
 
         if (id <= 0)
             throw new ArgumentException("Invalid Id", nameof(id));
@@ -44,7 +44,7 @@ public sealed class DepartmentRepresentativeService(IDepartmentRepresentativeRep
         if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.DepartmentRepresentative.Edit))
             throw new UnauthorizedAccessException("Unauthorized");
 
-        if (!ValidateDto(updatedRep, out var results))
+        if (!ValidationDtoHelper.ValidateDto(updatedRep, out var results))
             throw new ValidationException(string.Join("; ", results.Select(r => r.ErrorMessage ?? "Invalid")));
 
         var updated = await repository.UpdateAsync(updatedRep, cancellationToken);
@@ -56,7 +56,7 @@ public sealed class DepartmentRepresentativeService(IDepartmentRepresentativeRep
         if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.DepartmentRepresentative.Create))
             throw new UnauthorizedAccessException("Unauthorized");
 
-        if (!ValidateDto(newRep, out var results))
+        if (!ValidationDtoHelper.ValidateDto(newRep, out var results))
             throw new ValidationException(string.Join("; ", results.Select(r => r.ErrorMessage ?? "Invalid")));
 
         return await repository.AddAsync(newRep, cancellationToken);
@@ -72,13 +72,5 @@ public sealed class DepartmentRepresentativeService(IDepartmentRepresentativeRep
 
         var deleted = await repository.DeleteAsync(id, cancellationToken);
         return !deleted ? throw new InvalidOperationException("Not found") : true;
-    }
-
-    // Validation helper
-    private static bool ValidateDto<T>(T dto, out List<ValidationResult> results)
-    {
-        var context = new ValidationContext(dto!);
-        results = [];
-        return Validator.TryValidateObject(dto!, context, results, true);
     }
 }
