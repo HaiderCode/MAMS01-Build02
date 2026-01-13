@@ -30,7 +30,7 @@ public sealed record DepartmentUpdateDto : DepartmentBaseDto
     public int Id { get; set; }
 
     // Navigation: a department has one representative is required
-    [Required]
+    [Required(ErrorMessage ="Representative Name is required!")]
     [Display(Name ="Deparemnt Representative")]
     public int DepartmentRepresentativeId { get; set; }
 }

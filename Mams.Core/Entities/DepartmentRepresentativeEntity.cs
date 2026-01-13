@@ -1,5 +1,7 @@
 ﻿// DepartmentRepresentativeEntity.cs
 
+using Microsoft.EntityFrameworkCore;
+
 using System.ComponentModel.DataAnnotations;
 
 namespace Mams.Core.Entities;
@@ -7,6 +9,8 @@ namespace Mams.Core.Entities;
 /// <summary>
 /// Represents a hospital employee responsible for medical assets.
 /// </summary>
+
+[Index(nameof(FullName), AllDescending =false, IsUnique =true)]
 public class DepartmentRepresentativeEntity
 {
     [Key]

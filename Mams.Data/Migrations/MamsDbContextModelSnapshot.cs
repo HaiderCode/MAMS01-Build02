@@ -100,6 +100,9 @@ namespace Mams.Data.Migrations
 
                     b.HasIndex("DepartmentRepresentativeEntityId");
 
+                    b.HasIndex("Name")
+                        .IsUnique();
+
                     b.ToTable("Departments");
                 });
 
@@ -125,6 +128,9 @@ namespace Mams.Data.Migrations
                         .HasColumnType("nvarchar(255)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("FullName")
+                        .IsUnique();
 
                     b.ToTable("DepartmentRepresentatives");
                 });

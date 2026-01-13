@@ -27,7 +27,7 @@ public class DepartmentService(IDepartmentRepository repository) : IDepartmentSe
             throw new ValidationException(string.Join("; ", results.Select(r => r.ErrorMessage ?? "Invalid")));
 
         if (newDep.DepartmentRepresentativeId is null || newDep.DepartmentRepresentativeId <= 0)
-            throw new ValidationException("DepartmentRepresentativeId is required.");
+            throw new ValidationException("Department Representative Name is required.");
 
         return await repository.AddAsync(newDep, cancellationToken);
     }

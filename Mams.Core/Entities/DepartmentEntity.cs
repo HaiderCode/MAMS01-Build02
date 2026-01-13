@@ -1,8 +1,12 @@
 ﻿// DepartmentEntity.cs
+
+using Microsoft.EntityFrameworkCore;
+
 using System.ComponentModel.DataAnnotations;
 
 namespace Mams.Core.Entities;
 
+[Index(nameof(Name),AllDescending =false, IsUnique = true)]
 public class DepartmentEntity
 {
     [Key]
@@ -20,5 +24,5 @@ public class DepartmentEntity
     public DepartmentRepresentativeEntity? DepartmentRepresentativeEntity { get; set; }
 
     // Navigation: a department can have multiple locations
-    public ICollection<LocationEntity> LocationEntities { get; set; } = [];  
+    public ICollection<LocationEntity> LocationEntities { get; set; } = [];
 }
