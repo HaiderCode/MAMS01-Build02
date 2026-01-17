@@ -1,12 +1,13 @@
 @* NavMenu.razor *@
+
 @using Microsoft.AspNetCore.Components.Authorization
 @implements IDisposable
 @inject AuthenticationStateProvider AuthStateProvider
 
-<nav class="navbar navbar-expand-lg navbar-light bg-light shadow fixed-top">
+<nav class="navbar navbar-expand-lg navbar-dark navbar-theme shadow fixed-top">
     <div class="container-fluid">
-        <!-- Left: Brand + Toggler -->
-        <a class="navbar-brand mb-2 ms-3 text-dark" href="#">MAMS01-Build02</a>
+        <a class="navbar-brand mb-2 ms-3" href="#">MAMS01-B02</a>
+
         <button class="navbar-toggler" type="button"
                 data-bs-toggle="collapse"
                 data-bs-target="#mamsNav"
@@ -16,42 +17,39 @@
             <span class="navbar-toggler-icon"></span>
         </button>
 
-        <!-- Collapsible content -->
         <div class="collapse navbar-collapse" id="mamsNav">
-            <!-- Centered links -->
             <ul class="navbar-nav mx-auto">
                 <li class="nav-item p-0">
-                    <NavLink class="nav-link d-flex text-dark" href="/" Match="NavLinkMatch.All">
+                    <NavLink class="nav-link d-flex" href="/" Match="NavLinkMatch.All">
                         <i class="bi bi-house-door fs-5 lh-1 align-middle me-2"></i>
                         <span>Home</span>
                     </NavLink>
                 </li>
                 <li class="nav-item p-0">
-                    <NavLink class="nav-link d-flex text-dark" href="/user/dashboard" Match="NavLinkMatch.All">
+                    <NavLink class="nav-link d-flex" href="/user/dashboard" Match="NavLinkMatch.All">
                         <i class="bi bi-speedometer2 fs-5 lh-1 align-middle me-2"></i>
                         <span>Dashboard</span>
                     </NavLink>
                 </li>
                 <li class="nav-item p-0">
-                    <NavLink class="nav-link d-flex text-dark" href="/settings">
+                    <NavLink class="nav-link d-flex" href="/settings">
                         <i class="bi bi-gear fs-5 lh-1 align-middle me-2"></i>
                         <span>Settings</span>
                     </NavLink>
                 </li>
                 <li class="nav-item p-0">
-                    <NavLink class="nav-link d-flex text-dark" href="/reports">
+                    <NavLink class="nav-link d-flex" href="/reports">
                         <i class="bi bi-bar-chart fs-5 lh-1 align-middle me-2"></i>
                         <span>Reports</span>
                     </NavLink>
                 </li>
             </ul>
 
-            <!-- Right-side auth controls -->
             <ul class="navbar-nav ms-auto">
                 @if (isAuthenticated)
                 {
                     <li class="nav-item p-0">
-                        <NavLink class="nav-link d-flex text-dark" href="/profile">
+                        <NavLink class="nav-link d-flex" href="/profile">
                             <i class="bi bi-person-circle fs-5 lh-1 align-middle me-2"></i>
                             <span>Welcome, @userName</span>
                         </NavLink>
@@ -59,7 +57,7 @@
                     <li class="nav-item p-0">
                         <form method="post" action="/api/auth/logout" class="d-inline">
                             <AntiforgeryToken />
-                            <button type="submit" class="btn btn-link nav-link d-flex text-dark">
+                            <button type="submit" class="btn btn-link nav-link d-flex">
                                 <i class="bi bi-box-arrow-right fs-5 lh-1 align-middle me-2"></i>
                                 <span>Logout</span>
                             </button>
@@ -69,7 +67,7 @@
                 else
                 {
                     <li class="nav-item p-0">
-                        <NavLink class="nav-link d-flex text-dark" href="/login">
+                        <NavLink class="nav-link d-flex" href="/login">
                             <i class="bi bi-box-arrow-right fs-5 lh-1 align-middle me-2"></i>
                             <span>Login</span>
                         </NavLink>
@@ -78,25 +76,38 @@
             </ul>
         </div>
     </div>
+
+    <div class="theme-switcher d-flex align-items-center ms-3">
+        <span class="theme-dot bg-primary me-2 @(CurrentTheme == "theme-standard" ? "active" : "")"
+              @onclick='() => OnThemeSelected.InvokeAsync("standard")'
+              title="Standard"></span>
+
+        <span class="theme-dot bg-success me-2 @(CurrentTheme == "theme-futuristic" ? "active" : "")"
+              @onclick='() => OnThemeSelected.InvokeAsync("futuristic")'
+              title="Futuristic"></span>
+
+        <span class="theme-dot bg-dark @(CurrentTheme == "theme-simple" ? "active" : "")"
+              @onclick='() => OnThemeSelected.InvokeAsync("simple")'
+              title="Simple"></span>
+    </div>
 </nav>
 
 @code {
     private bool isAuthenticated;
     private string? userName;
 
+    [Parameter] public EventCallback<string> OnThemeSelected { get; set; }
+    [Parameter] public string CurrentTheme { get; set; } = "theme-standard";
+
     protected override async Task OnInitializedAsync()
     {
-        // initialize
         var authState = await AuthStateProvider.GetAuthenticationStateAsync();
         UpdateFromClaims(authState.User);
-
-        // subscribe for future changes so UI updates automatically
         AuthStateProvider.AuthenticationStateChanged += OnAuthenticationStateChanged;
     }
 
     private void OnAuthenticationStateChanged(Task<AuthenticationState> task)
     {
-        // Fire-and-forget safe update on UI thread
         _ = InvokeAsync(async () =>
         {
             var authState = await task;

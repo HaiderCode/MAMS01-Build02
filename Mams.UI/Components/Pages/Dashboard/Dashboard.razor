@@ -36,7 +36,7 @@ else if (!dashboardCards.Any())
 }
 else
 {
-    <div class="container mt-5">
+    <div class="dashboard-container container mt-5">
         <div class="row justify-content-center">
             <div class="row">
                 <div class="col-12 col-md-8">
@@ -53,18 +53,18 @@ else
                                                 .ThenBy(c => c.Label))
                             {
                                 <div class="col-6 col-md-4 col-lg-3 mb-4">
-                                    <div class="card h-100 text-center shadow-sm">
+                                    <div class="card dashboard-card h-100 text-center shadow-sm">
                                         <div class="card-body">
                                             <NavLink href="@card.Route"
                                                      class="text-decoration-none text-dark"
                                                      aria-label="@card.Label">
-                                                <i class="@card.Icon display-4 d-block mb-3"></i>
-                                                <h4 class="card-title fw-bold card-label">
+                                                <i class="@card.Icon d-block mb-2"></i>
+                                                <div class="card-title card-label">
                                                     @ToTitle(card.Label)
-                                                </h4>
-                                                <h5 class="card-subtitle fw-bold text-nowrap">
+                                                </div>
+                                                <div class="card-subtitle">
                                                     @ToTitle(card.Action)
-                                                </h5>
+                                                </div>
                                             </NavLink>
                                         </div>
                                     </div>

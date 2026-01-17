@@ -9,6 +9,7 @@
 @inject AuthenticationStateProvider AuthStateProvider
 @inject NavigationManager Nav
 @inject IDepartmentRepresentativeService DepartmentRepService
+@inject IDepartmentService DepartmentService
 
 
 @using System.Security.Claims
@@ -21,7 +22,7 @@
 <div class="container-fluid mt-5">
     <div class="row justify-content-center">
         <div class="col-12 col-md-8 col-lg-6">
-            <h3 class="fw-bold @textStyle mb-3">@CultureInfo.CurrentCulture.TextInfo.ToTitleCase(Mode) Department Representative</h3>
+            <h3 class="fw-bold @textStyle mb-3">@FormatTextHelper.ToTitleCase(Mode) Department Representative</h3>
 
             @if (!string.IsNullOrEmpty(errorMessage))
             {
@@ -75,7 +76,10 @@
                             {
                                 <button type="submit" class="btn btn-primary">Update</button>
                             }
-                            <a class="btn @btnStyle" href="/department/representatives">Back</a>
+                            @if (!OnRepresentativeSelected.HasDelegate)
+                            {
+                                <a class="btn @btnStyle" href="/department/representatives">Back</a>
+                            }
                         </div>
                     </EditForm>
                 }
@@ -86,11 +90,9 @@
 
 
 @code {
-    [Parameter] public string Mode { get; set; } = "create";
     [Parameter] public int? Id { get; set; }
     [Parameter] public EventCallback<DepartmentRepresentativeReadDto> OnRepresentativeSelected { get; set; }
-
-
+    [Parameter] public string Mode { get; set; } = "create";
     private string NormalizedMode => Mode?.Trim().ToLowerInvariant() ?? "create";
 
     private string errorMessage = string.Empty;
@@ -130,7 +132,7 @@
         }
         catch (Exception ex)
         {
-            errorMessage = $"Error: {ErrorMessageHelper.GetFriendlyMessage(ex)}";
+            errorMessage = ErrorMessageHelper.GetFriendlyMessage(ex);
         }
     }
 
@@ -139,15 +141,28 @@
         try
         {
             var user = (await AuthStateProvider.GetAuthenticationStateAsync()).User;
+
             if (NormalizedMode is "delete" && departmentRep is DepartmentRepresentativeUpdateDto deleteDto)
             {
+                var depsListConnectedToRep = (await DepartmentService.GetAllDepartmentsAsync(user))
+                    .Where(d => d.DepartmentRepresentativeId == deleteDto.Id)
+                    .ToList();
+
+                if (depsListConnectedToRep.Any())
+                {
+                    throw new InvalidOperationException(
+                        $"Representative '{FormatTextHelper.ToTitleCase(deleteDto.FullName)}' is currently assigned to {depsListConnectedToRep.Count} department(s). " +
+                        "Please reassign or remove these associations before attempting to delete."
+                    );
+                }
+
                 await DepartmentRepService.DeleteDepartmentRepresentativeAsync(user, deleteDto.Id);
                 Nav.NavigateTo("/department/representatives", forceLoad: true);
             }
         }
         catch (Exception ex)
         {
-            errorMessage = $"Error deleting department representative: {ErrorMessageHelper.GetFriendlyMessage(ex)}";
+            errorMessage = ErrorMessageHelper.GetFriendlyMessage(ex);
         }
     }
 
@@ -162,24 +177,21 @@
                 var created = await DepartmentRepService.CreateDepartmentRepresentativeAsync(user, createDto);
                 // Notify parent with the created representative
                 await OnRepresentativeSelected.InvokeAsync(created);
-
-                // Only navigate if this component is being used standalone
-                if (!OnRepresentativeSelected.HasDelegate)
-                    Nav.NavigateTo("/department/representatives", forceLoad: true);
             }
             else if (NormalizedMode is "edit" && departmentRep is DepartmentRepresentativeUpdateDto updateDto)
             {
                 var updated = await DepartmentRepService.UpdateDepartmentRepresentativeAsync(user, updateDto);
                 // Notify parent with the updated representative
                 await OnRepresentativeSelected.InvokeAsync(updated);
-
-                if (!OnRepresentativeSelected.HasDelegate)
-                    Nav.NavigateTo("/department/representatives", forceLoad: true);
             }
+
+            // Only navigate if this component is being used standalone
+            if (!OnRepresentativeSelected.HasDelegate)
+                Nav.NavigateTo("/department/representatives", forceLoad: true);
         }
         catch (Exception ex)
         {
-            errorMessage = $"Error in {NormalizedMode} representative: {ErrorMessageHelper.GetFriendlyMessage(ex)}";
+            errorMessage = ErrorMessageHelper.GetFriendlyMessage(ex);
         }
     }
 }

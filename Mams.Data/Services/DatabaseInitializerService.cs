@@ -4,7 +4,6 @@ using Mams.Core.Constants;
 using Mams.Core.Entities;
 
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
 namespace Mams.Data.Services;
@@ -17,7 +16,7 @@ public sealed class DatabaseInitializerService(IDbContextFactory<MamsDbContext> 
 {
     public async Task StartAsync(CancellationToken cancellationToken)
     {
-       await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
+        await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
 
         try
         {

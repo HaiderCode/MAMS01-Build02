@@ -21,13 +21,13 @@ public class DepartmentService(IDepartmentRepository repository) : IDepartmentSe
     public async Task<DepartmentReadDto> CreateDepartmentAsync(ClaimsPrincipal user, DepartmentCreateDto newDep, CancellationToken cancellationToken = default)
     {
         if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.Department.Create))
-            throw new UnauthorizedAccessException("Unauthorized");
+            throw new UnauthorizedAccessException("You do not have permission to create a department.");
 
         if (!ValidationDtoHelper.ValidateDto(newDep, out var results))
             throw new ValidationException(string.Join("; ", results.Select(r => r.ErrorMessage ?? "Invalid")));
 
         if (newDep.DepartmentRepresentativeId is null || newDep.DepartmentRepresentativeId <= 0)
-            throw new ValidationException("Department Representative Name is required.");
+            throw new ValidationException("Department representative name is required.");
 
         return await repository.AddAsync(newDep, cancellationToken);
     }
@@ -35,19 +35,19 @@ public class DepartmentService(IDepartmentRepository repository) : IDepartmentSe
     public async Task<bool> DeleteDepartmentAsync(ClaimsPrincipal user, int id, CancellationToken cancellationToken = default)
     {
         if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.Department.Delete))
-            throw new UnauthorizedAccessException("Unauthorized");
+            throw new UnauthorizedAccessException("You do not have permission to delete a department.");
 
         if (id <= 0)
-            throw new ArgumentException("Invalid Id", nameof(id));
+            throw new ArgumentException("he department ID provided is invalid.", nameof(id));
 
         var deleted = await repository.DeleteAsync(id, cancellationToken);
-        return !deleted ? throw new InvalidOperationException("Not found") : true;
+        return !deleted ? throw new InvalidOperationException("The specified department could not be found.") : true;
     }
 
     public async Task<List<DepartmentReadDto>> GetAllDepartmentsAsync(ClaimsPrincipal user, CancellationToken cancellationToken = default)
     {
         if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.Department.View))
-            throw new UnauthorizedAccessException("Unauthorized");
+            throw new UnauthorizedAccessException("You do not have permission to view departments.");
 
         var items = await repository.GetAllAsync(cancellationToken);
         return items;
@@ -56,23 +56,23 @@ public class DepartmentService(IDepartmentRepository repository) : IDepartmentSe
     public async Task<DepartmentReadDto> GetDepartmentByIdAsync(ClaimsPrincipal user, int id, CancellationToken cancellationToken = default)
     {
         if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.Department.View))
-            throw new UnauthorizedAccessException("Unauthorized.");
+            throw new UnauthorizedAccessException("You do not have permission to view departments.");
         if (id <= 0)
-            throw new ArgumentException("Invalid Id", nameof(id));
+            throw new ArgumentException("The department ID provided is invalid.", nameof(id));
 
         var item = await repository.GetByIdAsync(id, cancellationToken);
-        return item is null ? throw new InvalidOperationException("Not found") : item;
+        return item is null ? throw new InvalidOperationException("The specified department could not be found.") : item;
     }
 
     public async Task<DepartmentReadDto> UpdateDepartmentAsync(ClaimsPrincipal user, DepartmentUpdateDto updatedDep, CancellationToken cancellationToken = default)
     {
         if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.Department.Edit))
-            throw new UnauthorizedAccessException("Unauthorized");
+            throw new UnauthorizedAccessException("You do not have permission to edit department.");
 
         if (!ValidationDtoHelper.ValidateDto(updatedDep, out var results))
             throw new ValidationException(string.Join("; ", results.Select(r => r.ErrorMessage ?? "Invalid")));
 
         var updated = await repository.UpdateAsync(updatedDep, cancellationToken);
-        return updated is null ? throw new InvalidOperationException("Not found") : updated;
+        return updated is null ? throw new InvalidOperationException("The specified department could not be found.") : updated;
     }
 }

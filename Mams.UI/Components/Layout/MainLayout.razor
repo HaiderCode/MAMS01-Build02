@@ -1,8 +1,12 @@
 @* MainLayout.razor *@
-@inherits LayoutComponentBase
 
-<div class="page">
-    <NavMenu />
+@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
+
+@inherits LayoutComponentBase
+@inject ProtectedLocalStorage localStorage
+
+<div class="page @currentTheme">
+    <NavMenu OnThemeSelected="SetTheme" CurrentTheme="@currentTheme" />
     <main class="container-fluid mt-5">
         @Body
     </main>
@@ -15,3 +19,28 @@
     <span class="dismiss">🗙</span>
 </div>
 
+@code {
+    private string currentTheme = "theme-standard";
+    private bool _initialized;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && !_initialized)
+        {
+            var result = await localStorage.GetAsync<string>("currentTheme");
+            if (result.Success && !string.IsNullOrEmpty(result.Value))
+            {
+                currentTheme = result.Value;
+                StateHasChanged();
+            }
+            _initialized = true;
+        }
+    }
+
+    private async Task SetTheme(string theme)
+    {
+        currentTheme = $"theme-{theme}";
+        await localStorage.SetAsync("currentTheme", currentTheme);
+        StateHasChanged();
+    }
+}

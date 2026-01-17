@@ -210,7 +210,7 @@
         }
         catch (Exception ex)
         {
-            errorMessage = $"Error loading department: {ErrorMessageHelper.GetFriendlyMessage(ex)}";
+            errorMessage = ErrorMessageHelper.GetFriendlyMessage(ex);
         }
     }
 
@@ -227,7 +227,7 @@
         }
         catch (Exception ex)
         {
-            errorMessage = $"Error deleting department: {ErrorMessageHelper.GetFriendlyMessage(ex)}";
+            errorMessage = ErrorMessageHelper.GetFriendlyMessage(ex);
         }
     }
 
@@ -249,7 +249,7 @@
         }
         catch (Exception ex)
         {
-            errorMessage = $"Error saving department: {ErrorMessageHelper.GetFriendlyMessage(ex)}";
+            errorMessage = ErrorMessageHelper.GetFriendlyMessage(ex);
         }
     }
 

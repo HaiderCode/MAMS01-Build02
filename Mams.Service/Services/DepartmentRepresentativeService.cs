@@ -21,19 +21,19 @@ public sealed class DepartmentRepresentativeService(IDepartmentRepresentativeRep
     public async Task<DepartmentRepresentativeReadDto> GetDepartmentRepresentativeByIdAsync(ClaimsPrincipal user, int id, CancellationToken cancellationToken = default)
     {
         if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.DepartmentRepresentative.View))
-            throw new UnauthorizedAccessException("Unauthorized.");
+            throw new UnauthorizedAccessException("You do not have permission to view department representatives.");
 
         if (id <= 0)
-            throw new ArgumentException("Invalid Id", nameof(id));
+            throw new ArgumentException("The representative ID provided is invalid.", nameof(id));
 
         var item = await repository.GetByIdAsync(id, cancellationToken);
-        return item is null ? throw new InvalidOperationException("Not found") : item;
+        return item is null ? throw new InvalidOperationException("The specified representative could not be found.") : item;
     }
 
     public async Task<List<DepartmentRepresentativeReadDto>> GetAllDepartmentRepresentativesAsync(ClaimsPrincipal user, CancellationToken cancellationToken = default)
     {
         if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.DepartmentRepresentative.View))
-            throw new UnauthorizedAccessException("Unauthorized");
+            throw new UnauthorizedAccessException("You do not have permission to view department representatives.");
 
         var items = await repository.GetAllAsync(cancellationToken);
         return items;
@@ -42,19 +42,19 @@ public sealed class DepartmentRepresentativeService(IDepartmentRepresentativeRep
     public async Task<DepartmentRepresentativeReadDto> UpdateDepartmentRepresentativeAsync(ClaimsPrincipal user, DepartmentRepresentativeUpdateDto updatedRep, CancellationToken cancellationToken = default)
     {
         if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.DepartmentRepresentative.Edit))
-            throw new UnauthorizedAccessException("Unauthorized");
+            throw new UnauthorizedAccessException("You do not have permission to edit department representatives.");
 
         if (!ValidationDtoHelper.ValidateDto(updatedRep, out var results))
             throw new ValidationException(string.Join("; ", results.Select(r => r.ErrorMessage ?? "Invalid")));
 
         var updated = await repository.UpdateAsync(updatedRep, cancellationToken);
-        return updated is null ? throw new InvalidOperationException("Not found") : updated;
+        return updated is null ? throw new InvalidOperationException("The specified representative could not be found.") : updated;
     }
 
     public async Task<DepartmentRepresentativeReadDto> CreateDepartmentRepresentativeAsync(ClaimsPrincipal user, DepartmentRepresentativeCreateDto newRep, CancellationToken cancellationToken = default)
     {
         if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.DepartmentRepresentative.Create))
-            throw new UnauthorizedAccessException("Unauthorized");
+            throw new UnauthorizedAccessException("You do not have permission to create department representatives.");
 
         if (!ValidationDtoHelper.ValidateDto(newRep, out var results))
             throw new ValidationException(string.Join("; ", results.Select(r => r.ErrorMessage ?? "Invalid")));
@@ -65,12 +65,15 @@ public sealed class DepartmentRepresentativeService(IDepartmentRepresentativeRep
     public async Task<bool> DeleteDepartmentRepresentativeAsync(ClaimsPrincipal user, int id, CancellationToken cancellationToken = default)
     {
         if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.DepartmentRepresentative.Delete))
-            throw new UnauthorizedAccessException("Unauthorized");
+            throw new UnauthorizedAccessException("You do not have permission to delete department representatives.");
 
         if (id <= 0)
-            throw new ArgumentException("Invalid Id", nameof(id));
+            throw new ArgumentException("The representative ID provided is invalid.", nameof(id));
 
         var deleted = await repository.DeleteAsync(id, cancellationToken);
-        return !deleted ? throw new InvalidOperationException("Not found") : true;
+        if (!deleted)
+            throw new InvalidOperationException("The specified representative could not be found.");
+
+        return true;
     }
 }

@@ -66,7 +66,7 @@ public class DepartmentRepresentativeRepository(IDbContextFactory<MamsDbContext>
         await using var db = contextFactory.CreateDbContext();
         var entity = await db.DepartmentRepresentatives.FindAsync([id], cancellationToken);
         if (entity is null) return false;
-
+      
         db.DepartmentRepresentatives.Remove(entity);
         await db.SaveChangesAsync(cancellationToken);
         return true;

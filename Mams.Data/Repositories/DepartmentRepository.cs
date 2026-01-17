@@ -61,9 +61,10 @@ public class DepartmentRepository(IDbContextFactory<MamsDbContext> contextFactor
         var existing = await db.Departments.FindAsync([dto.Id], cancellationToken);
         if (existing is null) return null;
 
-        // Normalize only scalar properties; leave navigations intact
+        
         existing.Name = FormatTextHelper.NormalizeRequired(dto.Name);
         existing.Description = FormatTextHelper.NormalizeOptional(dto.Description);
+        existing.DepartmentRepresentativeEntityId = dto.DepartmentRepresentativeId;
 
         await db.SaveChangesAsync(cancellationToken);
         return MapToDto(existing);
