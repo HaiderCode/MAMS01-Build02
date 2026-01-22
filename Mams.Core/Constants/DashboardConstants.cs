@@ -22,6 +22,7 @@ public static class DashboardConstants
         public const string User = "user";
         public const string Report = "report";
         public const string Department = "department";
+        public const string Location = "location";
         public const string DepartmentRepresentative = "department_representative";
 
         // Settings related labels
@@ -72,8 +73,8 @@ public static class DashboardConstants
     public static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> LabelsByCategory =
         new Dictionary<string, IReadOnlyList<string>>
         {
-            { Categories.General, [ Labels.Dashboard, Labels.Asset, Labels.User, Labels.Report,Labels.Department, Labels.DepartmentRepresentative] },
-            { Categories.Management, [ Labels.Dashboard, Labels.Asset, Labels.User, Labels.Report,Labels.Department, Labels.DepartmentRepresentative] },
+            { Categories.General, [ Labels.Dashboard, Labels.Asset, Labels.User, Labels.Report,Labels.Department,Labels.Location, Labels.DepartmentRepresentative] },
+            { Categories.Management, [ Labels.Dashboard, Labels.Asset, Labels.User, Labels.Report,Labels.Department,Labels.Location, Labels.DepartmentRepresentative] },
             { Categories.Settings, [ Labels.EmailTemplate, Labels.SystemEmail, Labels.Notification, Labels.AdminEmailAddress, Labels.SystemSettings, Labels.License]},
         };
 
@@ -87,6 +88,7 @@ public static class DashboardConstants
             {(Categories.General, Labels.User), [Actions.Read]},
             {(Categories.General, Labels.Report), [Actions.Read]},
             {(Categories.General, Labels.Department), [Actions.Read]},
+            {(Categories.General, Labels.Location), [Actions.Read] },
             {(Categories.General, Labels.DepartmentRepresentative), [Actions.Read]},
 
             // Management Category
@@ -95,6 +97,7 @@ public static class DashboardConstants
             {(Categories.Management, Labels.User), [Actions.Create, Actions.Edit, Actions.Delete]},
             {(Categories.Management, Labels.Report), [Actions.Create, Actions.Edit, Actions.Delete, Actions.Export]},
             {(Categories.Management, Labels.Department), [Actions.Create, Actions.Edit, Actions.Delete]},
+            { (Categories.Management, Labels.Location), [Actions.Create, Actions.Edit, Actions.Delete] },
             {(Categories.Management, Labels.DepartmentRepresentative), [Actions.Create, Actions.Edit, Actions.Delete]},
             
             // Settings Category

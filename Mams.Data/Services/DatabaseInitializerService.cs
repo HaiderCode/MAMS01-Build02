@@ -61,6 +61,11 @@ public sealed class DatabaseInitializerService(IDbContextFactory<MamsDbContext> 
                 PermissionsConstants.Department.Create,
                 PermissionsConstants.Department.Delete,
 
+                PermissionsConstants.Location.View,
+                PermissionsConstants.Location.Edit,
+                PermissionsConstants.Location.Create,
+                PermissionsConstants.Location.Delete,
+
                 PermissionsConstants.DepartmentRepresentative.View,
                 PermissionsConstants.DepartmentRepresentative.Edit,
                 PermissionsConstants.DepartmentRepresentative.Create,
@@ -98,6 +103,9 @@ public sealed class DatabaseInitializerService(IDbContextFactory<MamsDbContext> 
                 PermissionsConstants.Department.View,
                 PermissionsConstants.Department.Edit,
 
+                PermissionsConstants.Location.View,
+                PermissionsConstants.Location.Edit,
+
                 PermissionsConstants.DepartmentRepresentative.View,
                 PermissionsConstants.DepartmentRepresentative.Edit,
 
@@ -118,6 +126,8 @@ public sealed class DatabaseInitializerService(IDbContextFactory<MamsDbContext> 
                 PermissionsConstants.Asset.View,
 
                 PermissionsConstants.Department.View,
+
+                PermissionsConstants.Location.View,
 
                 PermissionsConstants.DepartmentRepresentative.View,
 

@@ -30,10 +30,6 @@ public static class Program
         // Controllers (API endpoints for Auth, etc.)
         builder.Services.AddControllers();
 
-        // Register DbContext && DbContext Factory
-        //builder.Services.AddDbContext<MamsDbContext>(options =>
-        //    options.UseSqlServer(builder.Configuration.GetConnectionString("MamsDbConnection")));
-
         builder.Services.AddDbContextFactory<MamsDbContext>(options =>
             options.UseSqlServer(builder.Configuration.GetConnectionString("MamsDbConnection")));
 
@@ -80,12 +76,14 @@ public static class Program
         builder.Services.AddScoped<IDepartmentRepresentativeService, DepartmentRepresentativeService>();
         builder.Services.AddScoped<IDepartmentService, DepartmentService>();
         builder.Services.AddScoped<IPasswordHasherService, PasswordHasherService>();
+        builder.Services.AddScoped<ILocationService, LocationService>();
 
         // Repositories
         builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
         builder.Services.AddScoped<IDepartmentRepository, DepartmentRepository>();
         builder.Services.AddScoped<IDepartmentRepresentativeRepository, DepartmentRepresentativeRepository>();
         builder.Services.AddScoped<IUserRepository, UserRepository>();
+        builder.Services.AddScoped<ILocationRepository, LocationRepository>();
 
 
         var app = builder.Build();

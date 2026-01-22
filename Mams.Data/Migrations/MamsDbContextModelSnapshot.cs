@@ -152,7 +152,7 @@ namespace Mams.Data.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
-                    b.Property<int>("DepartmentEntityId")
+                    b.Property<int?>("DepartmentEntityId")
                         .HasColumnType("int");
 
                     b.Property<string>("Floor")
@@ -165,9 +165,17 @@ namespace Mams.Data.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
+                    b.Property<string>("Wing")
+                        .HasMaxLength(25)
+                        .HasColumnType("nvarchar(25)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("DepartmentEntityId");
+
+                    b.HasIndex("Building", "Wing", "Block", "Floor", "Room")
+                        .IsUnique()
+                        .HasFilter("[Wing] IS NOT NULL AND [Block] IS NOT NULL");
 
                     b.ToTable("Locations");
                 });
@@ -213,7 +221,7 @@ namespace Mams.Data.Migrations
                     b.Property<int>("LifeSpan")
                         .HasColumnType("int");
 
-                    b.Property<int>("LocationEntityId")
+                    b.Property<int?>("LocationEntityId")
                         .HasColumnType("int");
 
                     b.Property<string>("Manufacturer")
@@ -475,8 +483,7 @@ namespace Mams.Data.Migrations
                     b.HasOne("Mams.Core.Entities.DepartmentEntity", "DepartmentEntity")
                         .WithMany("LocationEntities")
                         .HasForeignKey("DepartmentEntityId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("DepartmentEntity");
                 });
@@ -486,8 +493,7 @@ namespace Mams.Data.Migrations
                     b.HasOne("Mams.Core.Entities.LocationEntity", "LocationEntity")
                         .WithMany("MedicalAssetEntities")
                         .HasForeignKey("LocationEntityId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("LocationEntity");
                 });

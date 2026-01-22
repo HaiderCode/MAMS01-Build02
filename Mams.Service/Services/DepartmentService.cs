@@ -38,7 +38,7 @@ public class DepartmentService(IDepartmentRepository repository) : IDepartmentSe
             throw new UnauthorizedAccessException("You do not have permission to delete a department.");
 
         if (id <= 0)
-            throw new ArgumentException("he department ID provided is invalid.", nameof(id));
+            throw new ArgumentException("The department ID provided is invalid.", nameof(id));
 
         var deleted = await repository.DeleteAsync(id, cancellationToken);
         return !deleted ? throw new InvalidOperationException("The specified department could not be found.") : true;
@@ -57,6 +57,7 @@ public class DepartmentService(IDepartmentRepository repository) : IDepartmentSe
     {
         if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.Department.View))
             throw new UnauthorizedAccessException("You do not have permission to view departments.");
+
         if (id <= 0)
             throw new ArgumentException("The department ID provided is invalid.", nameof(id));
 

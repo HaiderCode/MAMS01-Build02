@@ -6,7 +6,6 @@ using Mams.Core.Helpers;
 using Mams.Data.IRepositories;
 
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Internal;
 
 namespace Mams.Data.Repositories;
 
@@ -38,7 +37,7 @@ public class DepartmentRepository(IDbContextFactory<MamsDbContext> contextFactor
     public async Task<List<DepartmentReadDto>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         await using var db = contextFactory.CreateDbContext();
-        var entities =await db.Departments
+        var entities = await db.Departments
             .AsNoTracking()
             .OrderBy(d => d.Name).ToListAsync(cancellationToken);
 
@@ -61,7 +60,7 @@ public class DepartmentRepository(IDbContextFactory<MamsDbContext> contextFactor
         var existing = await db.Departments.FindAsync([dto.Id], cancellationToken);
         if (existing is null) return null;
 
-        
+
         existing.Name = FormatTextHelper.NormalizeRequired(dto.Name);
         existing.Description = FormatTextHelper.NormalizeOptional(dto.Description);
         existing.DepartmentRepresentativeEntityId = dto.DepartmentRepresentativeId;
@@ -86,6 +85,7 @@ public class DepartmentRepository(IDbContextFactory<MamsDbContext> contextFactor
             Description = FormatTextHelper.NormalizeOptional(dto.Description)
         };
 
+        // Set properties specific to Create vs Update DTOs to delay validation until persistence
         switch (dto)
         {
             case DepartmentCreateDto createDto:

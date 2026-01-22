@@ -52,17 +52,5 @@ public class MamsDbContext(DbContextOptions<MamsDbContext> options) : DbContext(
                 .HasForeignKey(up => up.PermissionEntityId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
-
-        // Department <-> Representative (one-to-many)
-        modelBuilder.Entity<DepartmentEntity>(b =>
-        {
-            b.HasOne(d => d.DepartmentRepresentativeEntity)
-              .WithMany(r => r.DepartmentEntities)
-              .HasForeignKey(d => d.DepartmentRepresentativeEntityId)
-              .IsRequired()
-              .OnDelete(DeleteBehavior.Restrict);
-            // Restrict avoids accidental cascade deletion of many departments when a representative is removed.
-            // If you prefer cascading deletes, change to DeleteBehavior.Cascade and ensure this matches your governance.
-        });
     }
 }

@@ -6,7 +6,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Mams.Core.Entities;
 
-[Index(nameof(Name),AllDescending =false, IsUnique = true)]
+[Index(nameof(Name), AllDescending = false, IsUnique = true)]
 public class DepartmentEntity
 {
     [Key]
@@ -18,11 +18,14 @@ public class DepartmentEntity
     [StringLength(1000)]
     public string? Description { get; set; }
 
-    // Navigation: a department has one representative
+    // Relation: a department has one representative
     [Required]
     public int DepartmentRepresentativeEntityId { get; set; }
+
+    [DeleteBehavior(DeleteBehavior.Restrict)]
     public DepartmentRepresentativeEntity? DepartmentRepresentativeEntity { get; set; }
 
-    // Navigation: a department can have multiple locations
+
+    // Relation: a department can have multiple locations
     public ICollection<LocationEntity> LocationEntities { get; set; } = [];
 }

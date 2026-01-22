@@ -1,5 +1,7 @@
 ﻿// LocationEntity.cs
 
+using Microsoft.EntityFrameworkCore;
+
 using System.ComponentModel.DataAnnotations;
 
 namespace Mams.Core.Entities;
@@ -7,6 +9,7 @@ namespace Mams.Core.Entities;
 /// <summary>
 /// Represents a physical location in the hospital/building.
 /// </summary>
+[Index(nameof(Building), nameof(Wing), nameof(Block), nameof(Floor), nameof(Room), IsUnique = true)]
 public class LocationEntity
 {
     [Key]
@@ -14,6 +17,9 @@ public class LocationEntity
 
     [Required, StringLength(255)]
     public string Building { get; set; } = string.Empty;
+
+    [StringLength(25)]
+    public string? Wing { get; set; }
 
     [StringLength(25)]
     public string? Block { get; set; }
@@ -24,11 +30,13 @@ public class LocationEntity
     [Required, StringLength(255)]
     public string Room { get; set; } = string.Empty;
 
-    // Navigation: a location can host one department
-    [Required]
-    public int DepartmentEntityId { get; set; }
+    // Relation: a location can have one department
+    public int? DepartmentEntityId { get; set; }
+
+    [DeleteBehavior(DeleteBehavior.SetNull)]
     public DepartmentEntity? DepartmentEntity { get; set; }
 
-    // Navigation: a location can have many medical assets
+
+    // Relation: a location can have many medical assets
     public ICollection<MedicalAssetEntity> MedicalAssetEntities { get; set; } = [];
 }

@@ -32,6 +32,14 @@ public static class PermissionsConstants
         public const string Delete = "department.delete";
     }
 
+    public static class Location
+    {
+        public const string View = "location.view";
+        public const string Edit = "location.edit";
+        public const string Create = "location.create";
+        public const string Delete = "location.delete";
+    }
+
     public static class DepartmentRepresentative
     {
         public const string View = "departmentrepresentative.view";
@@ -73,6 +81,7 @@ public static class PermissionsConstants
         User.View, User.Edit, User.Create, User.Delete,
         Asset.View, Asset.Edit, Asset.Create, Asset.Delete,
         Department.View, Department.Edit, Department.Create, Department.Delete,
+        Location.View, Location.Edit, Location.Create, Location.Delete,
         DepartmentRepresentative.View, DepartmentRepresentative.Edit, DepartmentRepresentative.Create, DepartmentRepresentative.Delete,
         Dashboard.View, Dashboard.Edit, Dashboard.Create, Dashboard.Delete,
         Report.View, Report.Edit, Report.Create, Report.Delete, Report.Export,

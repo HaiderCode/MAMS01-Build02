@@ -12,6 +12,9 @@ public record LocationBaseDto
     public string Building { get; set; } = string.Empty;
 
     [StringLength(25)]
+    public string? Wing { get; set; }
+
+    [StringLength(25)]
     public string? Block { get; set; }
 
     [Required, StringLength(50)]
@@ -21,11 +24,15 @@ public record LocationBaseDto
     [Required, StringLength(255)]
     [RegularExpression(@"^\S.*$", ErrorMessage = "Room cannot start with whitespace.")]
     public string Room { get; set; } = string.Empty;
+
+    // Relation: a location has one department
+    [Display(Name = "Deparemnt")]
+    public int? DepartmentId { get; set; }
 }
 
 // Create DTO
 public sealed record LocationCreateDto : LocationBaseDto
-{
+{   
 }
 
 // Update DTO
@@ -40,15 +47,14 @@ public sealed record LocationReadDto
 {
     public int Id { get; init; }
     public string Building { get; init; } = string.Empty;
+    public string? Wing { get; set; } = string.Empty;
     public string? Block { get; init; }
     public string Floor { get; init; } = string.Empty;
     public string Room { get; init; } = string.Empty;
 
-    // Navigation: a location can host one department
-    public int DepartmentId { get; init; }
-    public DepartmentReadDto? Department { get; init; }
+    // Relation: a location can have one department
+    public int? DepartmentId { get; init; }
 
-    // Navigation: a location can host multiple medical assets
+    // Relation: a location can have multiple medical assets
     public IReadOnlyCollection<MedicalAssetReadDto> MedicalAssets { get; init; } = [];
-
 }

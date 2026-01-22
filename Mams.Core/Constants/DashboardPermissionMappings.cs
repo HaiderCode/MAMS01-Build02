@@ -15,6 +15,7 @@ public static class DashboardPermissionMappings
             { (DashboardConstants.Categories.General, DashboardConstants.Labels.User, DashboardConstants.Actions.Read), PermissionsConstants.User.View },
             { (DashboardConstants.Categories.General, DashboardConstants.Labels.Report, DashboardConstants.Actions.Read), PermissionsConstants.Report.View },
             { (DashboardConstants.Categories.General, DashboardConstants.Labels.Department, DashboardConstants.Actions.Read), PermissionsConstants.Department.View },
+            { (DashboardConstants.Categories.General, DashboardConstants.Labels.Location, DashboardConstants.Actions.Read), PermissionsConstants.Location.View },
             { (DashboardConstants.Categories.General, DashboardConstants.Labels.DepartmentRepresentative, DashboardConstants.Actions.Read), PermissionsConstants.DepartmentRepresentative.View },
 
             // Managment → Dashboard → Create/Edit/Delete
@@ -45,6 +46,11 @@ public static class DashboardPermissionMappings
             { (DashboardConstants.Categories.Management, DashboardConstants.Labels.Department, DashboardConstants.Actions.Create), PermissionsConstants.Department.Create },
             { (DashboardConstants.Categories.Management, DashboardConstants.Labels.Department, DashboardConstants.Actions.Edit), PermissionsConstants.Department.Edit },
             { (DashboardConstants.Categories.Management, DashboardConstants.Labels.Department, DashboardConstants.Actions.Delete), PermissionsConstants.Department.Delete },
+
+            // Management → Location → Create/Edit/Delete
+            { (DashboardConstants.Categories.Management, DashboardConstants.Labels.Location, DashboardConstants.Actions.Create), PermissionsConstants.Location.Create },
+            { (DashboardConstants.Categories.Management, DashboardConstants.Labels.Location, DashboardConstants.Actions.Edit), PermissionsConstants.Location.Edit },
+            { (DashboardConstants.Categories.Management, DashboardConstants.Labels.Location, DashboardConstants.Actions.Delete), PermissionsConstants.Location.Delete },
 
             // Management → DepartmentRepresentative → Create/Edit/Delete
             { (DashboardConstants.Categories.Management, DashboardConstants.Labels.DepartmentRepresentative, DashboardConstants.Actions.Create), PermissionsConstants.DepartmentRepresentative.Create },

@@ -84,7 +84,8 @@ public class MedicalAssetEntity
 
 
     // Navigation: Asset belong to one location at a time
-    [Required]
-    public int LocationEntityId { get; set; }
+    public int? LocationEntityId { get; set; }
+
+    [DeleteBehavior(DeleteBehavior.SetNull)]
     public LocationEntity? LocationEntity { get; set; }
 }

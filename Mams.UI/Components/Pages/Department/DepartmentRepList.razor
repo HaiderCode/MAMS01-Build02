@@ -58,11 +58,7 @@
             <div class="card-body p-0">
                 <div class="table-responsive">
                     <QuickGrid Items="@(FilteredReps!.AsQueryable())" TGridItem="DepartmentRepresentativeReadDto"
-                               Class="table table-hover mb-0" theme="default">
-
-                        <TemplateColumn Title="Id">
-                            <ChildContent Context="rep">@rep.Id</ChildContent>
-                        </TemplateColumn>
+                               Class="table table-hover mb-0 text-center align-middle" theme="default">
 
                         <TemplateColumn Title="Name">
                             <ChildContent Context="rep">@FormatTextHelper.ToTitleCase(rep.FullName)</ChildContent>
