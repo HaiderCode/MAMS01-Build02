@@ -18,9 +18,30 @@ public static class FormatTextHelper
                                                                         .Replace(".", " ")
                                                                         .Trim();
 
-    public static string NormalizeRequired(string? value)
-        => (value ?? string.Empty).Trim().ToLowerInvariant();
 
-    public static string? NormalizeOptional(string? value)
-        => string.IsNullOrWhiteSpace(value) ? null : value.Trim().ToLowerInvariant();
+
+    public static string? ToTitleCaseOptional(string? input) =>
+             string.IsNullOrWhiteSpace(input)
+                   ? null
+                   : CultureInfo.CurrentCulture.TextInfo.ToTitleCase(input
+                                                                        .Replace("-", " ")
+                                                                        .Replace("_", " "))
+                                                                        .Replace(".", " ")
+                                                                        .Trim();
+
+    public static string NormalizeRequired(string? input)
+        => (input ?? string.Empty).Trim().ToLowerInvariant();
+
+    public static string? NormalizeOptional(string? input)
+        => string.IsNullOrWhiteSpace(input)
+                ? null
+                : input.Trim().ToLowerInvariant();
+
+    public static string AllCapsRequired(string? input) =>
+       (input ?? string.Empty).Trim().ToUpperInvariant();
+
+    public static string? AllCapsOptional(string? input)
+       => string.IsNullOrWhiteSpace(input)
+               ? null
+               : input.Trim().ToUpperInvariant();
 }

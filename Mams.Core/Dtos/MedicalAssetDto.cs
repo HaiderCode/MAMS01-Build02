@@ -1,5 +1,9 @@
 ﻿// MedicalAssetDto.cs
 
+using Mams.Core.Entities;
+
+using Microsoft.EntityFrameworkCore;
+
 using System.ComponentModel.DataAnnotations;
 
 namespace Mams.Core.Dtos;
@@ -8,27 +12,21 @@ namespace Mams.Core.Dtos;
 public record MedicalAssetBaseDto : IValidatableObject
 {
     [Required, StringLength(255, MinimumLength = 6)]
-    [RegularExpression(@"^\S.*$", ErrorMessage = "Barcode cannot start with whitespace.")]
     public string Barcode { get; set; } = string.Empty;
 
     [Required, StringLength(255)]
-    [RegularExpression(@"^\S.*$", ErrorMessage = "Medical Asset Name cannot start with whitespace.")]
     public string Name { get; set; } = string.Empty;
 
     [Required, StringLength(255), Display(Name = "Serial Number")]
-    [RegularExpression(@"^\S.*$", ErrorMessage = "Serial Number cannot start with whitespace.")]
     public string SerialNumber { get; set; } = string.Empty;
 
     [Required, StringLength(255), Display(Name = "Part Number")]
-    [RegularExpression(@"^\S.*$", ErrorMessage = "Part Number cannot start with whitespace.")]
     public string PartNumber { get; set; } = string.Empty;
 
     [Required, StringLength(255)]
-    [RegularExpression(@"^\S.*$", ErrorMessage = "Brand cannot start with whitespace.")]
     public string Brand { get; set; } = string.Empty;
 
     [Required, StringLength(255)]
-    [RegularExpression(@"^\S.*$", ErrorMessage = "Model cannot start with whitespace.")]
     public string Model { get; set; } = string.Empty;
 
     [StringLength(255)]
@@ -47,15 +45,12 @@ public record MedicalAssetBaseDto : IValidatableObject
     public string? Description { get; set; }
 
     [Required, StringLength(100)]
-    [RegularExpression(@"^\S.*$", ErrorMessage = "Kind cannot start with whitespace.")]
     public string Kind { get; set; } = string.Empty;
 
     [Required, StringLength(100)]
-    [RegularExpression(@"^\S.*$", ErrorMessage = "Category cannot start with whitespace.")]
     public string Category { get; set; } = string.Empty;
 
     [Required, StringLength(100), Display(Name = "Risk Level")]
-    [RegularExpression(@"^\S.*$", ErrorMessage = "Risk Level cannot start with whitespace.")]
     public string RiskLevel { get; set; } = string.Empty;
 
     [Required, DataType(DataType.Date), Display(Name = "Purchase Date")]
@@ -71,11 +66,9 @@ public record MedicalAssetBaseDto : IValidatableObject
     public int LifeSpan { get; set; } = 1;
 
     [Required, StringLength(100)]
-    [RegularExpression(@"^\S.*$", ErrorMessage = "Status cannot start with whitespace.")]
     public string Status { get; set; } = string.Empty;
 
     [Required, DataType(DataType.Currency), Display(Name = "Purchase Cost ($)")]
-    [Range(0.01, double.MaxValue, ErrorMessage = "Purchase Cost must be non-negative.")]
     public decimal PurchaseCost { get; set; }
 
     [StringLength(255), Display(Name = "Regulatory Certificate Number")]
@@ -84,8 +77,17 @@ public record MedicalAssetBaseDto : IValidatableObject
     [StringLength(2000), DataType(DataType.MultilineText)]
     public string? Note { get; set; }
 
+    // Navigation: Medical Asset is located at one Location
+    public int? LocationReadDtoId { get; set; }
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
+        if (ManufacturerDate is { } md && md > DateTime.Today)
+            yield return new ValidationResult("Manufacturer Date cannot be in the future.", [nameof(ManufacturerDate)]);
+
+        if (PurchaseDate is { } pd && pd > DateTime.Today)
+            yield return new ValidationResult("Purchase Date cannot be in the future.", [nameof(PurchaseDate)]);
+
         if (InstallationDate < PurchaseDate)
         {
             yield return new ValidationResult("Installation Date cannot be earlier than Purchase Date.",
@@ -96,6 +98,8 @@ public record MedicalAssetBaseDto : IValidatableObject
             yield return new ValidationResult("Commission Date cannot be earlier than Installation Date.",
             [nameof(CommissionDate)]);
         }
+        if (PurchaseCost < 0m)
+            yield return new ValidationResult("Purchase Cost must not be nagative.", [nameof(PurchaseCost)]);
     }
 }
 
@@ -139,7 +143,5 @@ public sealed record MedicalAssetReadDto
     public string? Note { get; init; }
 
     // Navigation: Medical Asset is located at one Location
-    public int LocationReadDtoId { get; init; }
-    public LocationReadDto? LocationReadDto { get; init; }
+    public int? LocationReadDtoId { get; init; }
 }
-

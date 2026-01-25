@@ -68,9 +68,7 @@ namespace Mams.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Label");
-
-                    b.HasIndex("Category", "Action", "OwnerPermission")
+                    b.HasIndex("Category", "Label", "Action", "OwnerPermission")
                         .IsUnique();
 
                     b.ToTable("Dashboards");
@@ -289,6 +287,9 @@ namespace Mams.Data.Migrations
                         .IsUnique();
 
                     b.HasIndex("LocationEntityId");
+
+                    b.HasIndex("SerialNumber")
+                        .IsUnique();
 
                     b.ToTable("MedicalAssets");
                 });

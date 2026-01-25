@@ -42,6 +42,13 @@ public class DepartmentRepresentativeRepository(IDbContextFactory<MamsDbContext>
         await using var db = contextFactory.CreateDbContext();
         var existing = await db.DepartmentRepresentatives.FindAsync([dto.Id], cancellationToken);
         if (existing is null) return null;
+        // Uniqueness check.
+        await UniquenessHelper.EnsureUniqueAsync(
+            db.DepartmentRepresentatives,
+            dr => dr.Id != dto.Id
+                && dr.FullName == FormatTextHelper.NormalizeRequired(dto.FullName),
+            $"A department representative with the full name '{dto.FullName}' already exists.",
+            cancellationToken);
 
         // Normalize only scalar properties; leave navigations intact
         existing.FullName = FormatTextHelper.NormalizeRequired(dto.FullName);
@@ -55,6 +62,14 @@ public class DepartmentRepresentativeRepository(IDbContextFactory<MamsDbContext>
     public async Task<DepartmentRepresentativeReadDto> AddAsync(DepartmentRepresentativeCreateDto dto, CancellationToken cancellationToken = default)
     {
         await using var db = contextFactory.CreateDbContext();
+
+        // Uniqueness check.
+        await UniquenessHelper.EnsureUniqueAsync(
+            db.DepartmentRepresentatives,
+            dr => dr.FullName == FormatTextHelper.NormalizeRequired(dto.FullName),
+            $"A department representative with the full name '{dto.FullName}' already exists.",
+            cancellationToken);
+
         var entity = MapToEntity(dto);
         await db.DepartmentRepresentatives.AddAsync(entity, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
@@ -66,7 +81,7 @@ public class DepartmentRepresentativeRepository(IDbContextFactory<MamsDbContext>
         await using var db = contextFactory.CreateDbContext();
         var entity = await db.DepartmentRepresentatives.FindAsync([id], cancellationToken);
         if (entity is null) return false;
-      
+
         db.DepartmentRepresentatives.Remove(entity);
         await db.SaveChangesAsync(cancellationToken);
         return true;

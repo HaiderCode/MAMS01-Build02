@@ -11,8 +11,7 @@ namespace Mams.Core.Entities;
 /// Controlled by admins, filtered by user permissions.
 /// </summary>
 
-[Index(nameof(Category), nameof(Action), nameof(OwnerPermission), IsUnique = true)]
-[Index(nameof(Label))]
+[Index(nameof(Category), nameof(Label), nameof(Action), nameof(OwnerPermission), IsUnique = true)]
 public class DashboardEntity
 {
     [Key]

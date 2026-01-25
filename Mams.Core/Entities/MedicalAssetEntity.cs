@@ -12,6 +12,7 @@ namespace Mams.Core.Entities;
 /// </summary>
 
 [Index(nameof(Barcode), IsUnique = true)]
+[Index(nameof(SerialNumber), IsUnique = true)]
 public class MedicalAssetEntity
 {
     [Key]

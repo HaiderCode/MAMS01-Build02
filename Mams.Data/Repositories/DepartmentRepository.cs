@@ -18,6 +18,14 @@ public class DepartmentRepository(IDbContextFactory<MamsDbContext> contextFactor
     public async Task<DepartmentReadDto> AddAsync(DepartmentCreateDto dto, CancellationToken cancellationToken = default)
     {
         await using var db = contextFactory.CreateDbContext();
+
+        // Uniqueness check
+        await UniquenessHelper.EnsureUniqueAsync(
+            db.Departments,
+            d => d.Name == FormatTextHelper.NormalizeRequired(dto.Name),
+            $"A department with the name '{dto.Name}' already exists.",
+            cancellationToken);
+
         var entity = MapToEntity(dto);
         await db.Departments.AddAsync(entity, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
@@ -60,6 +68,13 @@ public class DepartmentRepository(IDbContextFactory<MamsDbContext> contextFactor
         var existing = await db.Departments.FindAsync([dto.Id], cancellationToken);
         if (existing is null) return null;
 
+        // Uniqueness check (exclude the current record by Id)
+        await UniquenessHelper.EnsureUniqueAsync(
+            db.Departments,
+            d => d.Id != dto.Id 
+            && d.Name == FormatTextHelper.NormalizeRequired(dto.Name),
+            $"A department with the name '{dto.Name}' already exists.",
+            cancellationToken);
 
         existing.Name = FormatTextHelper.NormalizeRequired(dto.Name);
         existing.Description = FormatTextHelper.NormalizeOptional(dto.Description);

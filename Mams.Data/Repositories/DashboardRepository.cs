@@ -43,6 +43,17 @@ public class DashboardRepository(IDbContextFactory<MamsDbContext> contextFactory
     public async Task<DashboardReadDto> AddAsync(DashboardCreateDto dto, CancellationToken cancellationToken = default)
     {
         await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
+
+        // Uniqueness check
+        await UniquenessHelper.EnsureUniqueAsync(
+            db.Dashboards,
+            d => d.Category == FormatTextHelper.NormalizeRequired(dto.Category)
+                 && d.Label == FormatTextHelper.NormalizeRequired(dto.Label)
+                 && d.Action == FormatTextHelper.NormalizeRequired(dto.Action)
+                 && d.OwnerPermission == FormatTextHelper.NormalizeRequired(dto.OwnerPermission),
+            "A same dashboard already exists.",
+            cancellationToken);
+
         var entity = MapToEntity(dto);
         await db.Dashboards.AddAsync(entity, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
@@ -54,6 +65,17 @@ public class DashboardRepository(IDbContextFactory<MamsDbContext> contextFactory
         await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
         var existing = await db.Dashboards.FindAsync([dto.Id], cancellationToken);
         if (existing is null) return null;
+
+        // Uniqueness check (exclude the current record by Id)
+        await UniquenessHelper.EnsureUniqueAsync(
+            db.Dashboards,
+            d => d.Id != dto.Id
+                 && d.Category == FormatTextHelper.NormalizeRequired(dto.Category)
+                 && d.Label == FormatTextHelper.NormalizeRequired(dto.Label)
+                 && d.Action == FormatTextHelper.NormalizeRequired(dto.Action)
+                 && d.OwnerPermission == FormatTextHelper.NormalizeRequired(dto.OwnerPermission),
+            "A same dashboard already exists.",
+            cancellationToken);
 
         // Normalize only scalar properties; leave navigations intact
         existing.Category = FormatTextHelper.NormalizeRequired(dto.Category);
