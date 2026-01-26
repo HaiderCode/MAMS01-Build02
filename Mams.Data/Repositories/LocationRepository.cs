@@ -72,6 +72,16 @@ public class LocationRepository(IDbContextFactory<MamsDbContext> contextFactory)
         return entity is null ? null : MapToDto(entity);
     }
 
+    public async Task<List<LocationReadDto>> GetLocationsByDepartmentIdAsync(int departmentId, CancellationToken cancellationToken = default)
+    {
+        await using var db = contextFactory.CreateDbContext();
+        var entities = await db.Locations
+            .AsNoTracking()
+            .Where(d => d.DepartmentEntityId == departmentId)
+            .ToListAsync(cancellationToken);
+        return [.. entities.Select(MapToDto)];
+
+    }
 
     public async Task<LocationReadDto?> UpdateAsync(LocationUpdateDto dto, CancellationToken cancellationToken = default)
     {
@@ -128,4 +138,6 @@ public class LocationRepository(IDbContextFactory<MamsDbContext> contextFactory)
         };
         return entity;
     }
+
+
 }

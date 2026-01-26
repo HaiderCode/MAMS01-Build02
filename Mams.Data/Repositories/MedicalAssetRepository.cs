@@ -103,7 +103,7 @@ public class MedicalAssetRepository(IDbContextFactory<MamsDbContext> contextFact
         existing.Status = FormatTextHelper.NormalizeRequired(dto.Status);
         existing.PurchaseCost = dto.PurchaseCost;
         existing.RegulatoryCertificateNumber = FormatTextHelper.NormalizeOptional(dto.RegulatoryCertificateNumber);
-        existing.Note = FormatTextHelper.NormalizeOptional(dto.Note);
+        existing.Note = FormatTextHelper.NormalizeOptional(dto.Notes);
         existing.LocationEntityId = dto.LocationReadDtoId ?? null;
 
         await db.SaveChangesAsync(cancellationToken);
@@ -135,7 +135,7 @@ public class MedicalAssetRepository(IDbContextFactory<MamsDbContext> contextFact
         Status = FormatTextHelper.ToTitleCase(entity.Status),
         PurchaseCost = entity.PurchaseCost,
         RegulatoryCertificateNumber = FormatTextHelper.AllCapsOptional(entity.RegulatoryCertificateNumber),
-        Note = FormatTextHelper.NormalizeOptional(entity.Note),
+        Notes = FormatTextHelper.NormalizeOptional(entity.Note),
         LocationReadDtoId = entity.LocationEntityId ?? null,
     };
 
@@ -164,7 +164,7 @@ public class MedicalAssetRepository(IDbContextFactory<MamsDbContext> contextFact
             Status = FormatTextHelper.NormalizeRequired(dto.Status),
             PurchaseCost = dto.PurchaseCost,
             RegulatoryCertificateNumber = FormatTextHelper.NormalizeOptional(dto.RegulatoryCertificateNumber),
-            Note = FormatTextHelper.NormalizeOptional(dto.Note),
+            Note = FormatTextHelper.NormalizeOptional(dto.Notes),
             LocationEntityId = dto.LocationReadDtoId ?? null,
         };
         return entity;

@@ -27,7 +27,7 @@ public static class MedicalAssetConstant
     public static class Kind
     {
         public const string Device = "device";
-        public const string SurgicalInstrument = "surgicalInstrument";
+        public const string SurgicalInstrument = "surgical.instrument";
         public const string Furniture = "furniture";
         public const string Consumable = "consumable";
         public const string Tool = "tool";
@@ -65,7 +65,7 @@ public static class MedicalAssetConstant
     public static class Status
     {
         public const string Active = "active";
-        public const string InMaintenance = "inMaintenance";
+        public const string InMaintenance = "in.maintenance";
         public const string Decommissioned = "decommissioned";
         public const string Scrapped = "scrapped";
         public const string Recycled = "recycled";

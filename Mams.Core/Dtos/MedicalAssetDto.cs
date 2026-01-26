@@ -1,8 +1,6 @@
 ﻿// MedicalAssetDto.cs
 
-using Mams.Core.Entities;
-
-using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Internal;
 
 using System.ComponentModel.DataAnnotations;
 
@@ -39,6 +37,7 @@ public record MedicalAssetBaseDto : IValidatableObject
     public string? ManufacturerCountry { get; set; }
 
     [DataType(DataType.Date), Display(Name = "Manufacturer Date")]
+    [DisplayFormat(DataFormatString = "{0:dd/MMM/yyyy}", ApplyFormatInEditMode = true)]
     public DateTime? ManufacturerDate { get; set; }
 
     [StringLength(1000), DataType(DataType.MultilineText)]
@@ -54,12 +53,15 @@ public record MedicalAssetBaseDto : IValidatableObject
     public string RiskLevel { get; set; } = string.Empty;
 
     [Required, DataType(DataType.Date), Display(Name = "Purchase Date")]
+    [DisplayFormat(DataFormatString = "{0:dd/MMM/yyyy}", ApplyFormatInEditMode = true)]
     public DateTime PurchaseDate { get; set; }
 
     [Required, DataType(DataType.Date), Display(Name = "Installation Date")]
+    [DisplayFormat(DataFormatString = "{0:dd/MMM/yyyy}", ApplyFormatInEditMode = true)]
     public DateTime InstallationDate { get; set; }
 
     [Required, DataType(DataType.Date), Display(Name = "Commission Date")]
+    [DisplayFormat(DataFormatString = "{0:dd/MMM/yyyy}", ApplyFormatInEditMode = true)]
     public DateTime CommissionDate { get; set; }
 
     [Required, Range(1, 30, ErrorMessage = "Select number between 1 and 30"), Display(Name = "Life Span")]
@@ -75,7 +77,7 @@ public record MedicalAssetBaseDto : IValidatableObject
     public string? RegulatoryCertificateNumber { get; set; }
 
     [StringLength(2000), DataType(DataType.MultilineText)]
-    public string? Note { get; set; }
+    public string? Notes { get; set; }
 
     // Navigation: Medical Asset is located at one Location
     public int? LocationReadDtoId { get; set; }
@@ -88,6 +90,11 @@ public record MedicalAssetBaseDto : IValidatableObject
         if (PurchaseDate is { } pd && pd > DateTime.Today)
             yield return new ValidationResult("Purchase Date cannot be in the future.", [nameof(PurchaseDate)]);
 
+        if (ManufacturerDate > PurchaseDate)
+        {
+            yield return new ValidationResult("Manufacturer Date cannot be later than Purchase Date.",
+               [nameof(InstallationDate)]);
+        }
         if (InstallationDate < PurchaseDate)
         {
             yield return new ValidationResult("Installation Date cannot be earlier than Purchase Date.",
@@ -98,6 +105,7 @@ public record MedicalAssetBaseDto : IValidatableObject
             yield return new ValidationResult("Commission Date cannot be earlier than Installation Date.",
             [nameof(CommissionDate)]);
         }
+
         if (PurchaseCost < 0m)
             yield return new ValidationResult("Purchase Cost must not be nagative.", [nameof(PurchaseCost)]);
     }
@@ -140,7 +148,7 @@ public sealed record MedicalAssetReadDto
     public string Status { get; init; } = string.Empty;
     public decimal PurchaseCost { get; init; }
     public string? RegulatoryCertificateNumber { get; init; }
-    public string? Note { get; init; }
+    public string? Notes { get; init; }
 
     // Navigation: Medical Asset is located at one Location
     public int? LocationReadDtoId { get; init; }

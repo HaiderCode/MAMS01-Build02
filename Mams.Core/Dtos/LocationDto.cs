@@ -47,7 +47,7 @@ public sealed record LocationReadDto
 {
     public int Id { get; init; }
     public string Building { get; init; } = string.Empty;
-    public string? Wing { get; set; } = string.Empty;
+    public string? Wing { get; set; }
     public string? Block { get; init; }
     public string Floor { get; init; } = string.Empty;
     public string Room { get; init; } = string.Empty;

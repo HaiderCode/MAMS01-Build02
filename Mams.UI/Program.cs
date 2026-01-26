@@ -77,6 +77,7 @@ public static class Program
         builder.Services.AddScoped<IDepartmentService, DepartmentService>();
         builder.Services.AddScoped<IPasswordHasherService, PasswordHasherService>();
         builder.Services.AddScoped<ILocationService, LocationService>();
+        builder.Services.AddScoped<IMedicalAssetService, MedicalAssetService>();
 
         // Repositories
         builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
@@ -84,6 +85,7 @@ public static class Program
         builder.Services.AddScoped<IDepartmentRepresentativeRepository, DepartmentRepresentativeRepository>();
         builder.Services.AddScoped<IUserRepository, UserRepository>();
         builder.Services.AddScoped<ILocationRepository, LocationRepository>();
+        builder.Services.AddScoped<IMedicalAssetRepository, MedicalAssetRepository>();
 
 
         var app = builder.Build();

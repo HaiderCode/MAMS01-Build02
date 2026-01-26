@@ -263,3 +263,14 @@ table tbody td {
     background: #fff;
     border-top: 1px solid #e9ecef;
 }
+
+.grid-wrap-ellipsis {
+    display: -webkit-box; /* enables multi-line truncation */
+    -webkit-line-clamp: 3; /* number of lines to show */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: normal; /* allow wrapping */
+    word-wrap: break-word; /* break long words if needed */
+    cursor: help; /* shows a hint cursor on hover */
+}

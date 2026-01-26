@@ -50,6 +50,15 @@ public class LocationService(ILocationRepository repository) : ILocationService
         return items;
     }
 
+    public async Task<List<LocationReadDto>> GetAllLocationsByDepartmentIdAsync(ClaimsPrincipal user, int departmentId, CancellationToken cancellationToken = default)
+    {
+        if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.Location.View))
+            throw new UnauthorizedAccessException("You do not have permission to view locations.");
+
+        var items = await repository.GetLocationsByDepartmentIdAsync(departmentId, cancellationToken);
+        return items;
+    }
+
     public async Task<LocationReadDto> GetLocationByIdAsync(ClaimsPrincipal user, int id, CancellationToken cancellationToken = default)
     {
         if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.Location.View))
