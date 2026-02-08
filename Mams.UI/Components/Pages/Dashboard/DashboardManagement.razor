@@ -180,10 +180,12 @@
     private int loadedCount = 0;
     private const int chunkSize = 100;
 
-    private IReadOnlyList<string> Categories => DashboardConstants.GetAllDashboardCategories();
+    private IReadOnlyList<string> Categories => DashboardConstants.GetAllCategories();
+
+  
 
     private IReadOnlyList<string> FilteredLabels =>
-        string.IsNullOrWhiteSpace(dashboardCard.Category)
+    string.IsNullOrWhiteSpace(dashboardCard.Category)
         ? []
         : DashboardConstants.LabelsByCategory.TryGetValue(dashboardCard.Category, out var labels)
             ? labels

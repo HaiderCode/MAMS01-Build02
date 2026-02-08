@@ -24,6 +24,7 @@ public static class DashboardConstants
         public const string Department = "department";
         public const string Location = "location";
         public const string DepartmentRepresentative = "department_representative";
+        public const string ServiceTicket = "service_ticket";
 
         // Settings related labels
         public const string EmailTemplate = "email_template";
@@ -48,32 +49,19 @@ public static class DashboardConstants
         public const string Manage = "manage";
     }
 
-    public static IReadOnlyList<string> GetAllDashboardCategories() =>
-    [
+    public static IReadOnlyList<string> GetAllCategories() =>
+        [
         Categories.General,
         Categories.Management,
-        Categories.Settings,
-    ];
+        Categories.Settings
+        ];
 
-    public static IReadOnlyList<string> GetAllDashboardLabels() =>
-    [
-        Labels.Dashboard,
-        Labels.Asset,
-    ];
-
-    public static IReadOnlyList<string> GetAllDashboardActions() =>
-    [
-        Actions.Create,
-        Actions.Edit,
-        Actions.Delete,
-        Actions.Read,
-    ];
 
     // Mapping : which labels are associated with which categories
     public static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> LabelsByCategory =
         new Dictionary<string, IReadOnlyList<string>>
         {
-            { Categories.General, [ Labels.Dashboard, Labels.Asset, Labels.User, Labels.Report,Labels.Department,Labels.Location, Labels.DepartmentRepresentative] },
+            { Categories.General, [ Labels.Dashboard, Labels.Asset, Labels.User, Labels.Report,Labels.Department,Labels.Location, Labels.DepartmentRepresentative, Labels.ServiceTicket] },
             { Categories.Management, [ Labels.Dashboard, Labels.Asset, Labels.User, Labels.Report,Labels.Department,Labels.Location, Labels.DepartmentRepresentative] },
             { Categories.Settings, [ Labels.EmailTemplate, Labels.SystemEmail, Labels.Notification, Labels.AdminEmailAddress, Labels.SystemSettings, Labels.License]},
         };
@@ -90,6 +78,7 @@ public static class DashboardConstants
             {(Categories.General, Labels.Department), [Actions.Read]},
             {(Categories.General, Labels.Location), [Actions.Read] },
             {(Categories.General, Labels.DepartmentRepresentative), [Actions.Read]},
+            {(Categories.General, Labels.ServiceTicket), [Actions.Read]},
 
             // Management Category
             {(Categories.Management, Labels.Dashboard), [Actions.Create,Actions.Edit, Actions.Delete]},
@@ -97,7 +86,7 @@ public static class DashboardConstants
             {(Categories.Management, Labels.User), [Actions.Create, Actions.Edit, Actions.Delete]},
             {(Categories.Management, Labels.Report), [Actions.Create, Actions.Edit, Actions.Delete, Actions.Export]},
             {(Categories.Management, Labels.Department), [Actions.Create, Actions.Edit, Actions.Delete]},
-            { (Categories.Management, Labels.Location), [Actions.Create, Actions.Edit, Actions.Delete] },
+            {(Categories.Management, Labels.Location), [Actions.Create, Actions.Edit, Actions.Delete] },
             {(Categories.Management, Labels.DepartmentRepresentative), [Actions.Create, Actions.Edit, Actions.Delete]},
             
             // Settings Category

@@ -89,6 +89,11 @@ public sealed class DatabaseInitializerService(IDbContextFactory<MamsDbContext> 
                 PermissionsConstants.Setting.SystemSettings,
                 PermissionsConstants.Setting.License,
 
+                PermissionsConstants.Ticket.View,
+                PermissionsConstants.Ticket.Edit,
+                PermissionsConstants.Ticket.Create,
+                PermissionsConstants.Ticket.Delete,
+
             ], cancellationToken);
 
             await EnsureRolePermissionsAsync(db, RolesConstants.Superuser,
@@ -116,6 +121,10 @@ public sealed class DatabaseInitializerService(IDbContextFactory<MamsDbContext> 
 
                 PermissionsConstants.Dashboard.View,
                 PermissionsConstants.Dashboard.Edit,
+
+                PermissionsConstants.Ticket.View,
+                PermissionsConstants.Ticket.Edit,
+                PermissionsConstants.Ticket.Create,
             ], cancellationToken);
 
             await EnsureRolePermissionsAsync(db, RolesConstants.User,
@@ -136,6 +145,10 @@ public sealed class DatabaseInitializerService(IDbContextFactory<MamsDbContext> 
                 PermissionsConstants.Report.Export,
 
                 PermissionsConstants.Dashboard.View,
+
+                PermissionsConstants.Ticket.View,
+                PermissionsConstants.Ticket.Edit,
+                PermissionsConstants.Ticket.Create,
             ], cancellationToken);
 
             await db.SaveChangesAsync(cancellationToken);

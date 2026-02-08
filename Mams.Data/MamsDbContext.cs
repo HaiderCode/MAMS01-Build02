@@ -18,6 +18,7 @@ public class MamsDbContext(DbContextOptions<MamsDbContext> options) : DbContext(
     public DbSet<DepartmentEntity> Departments { get; set; } = null!;
     public DbSet<DepartmentRepresentativeEntity> DepartmentRepresentatives { get; set; } = null!;
     public DbSet<LocationEntity> Locations { get; set; } = null!;
+    public DbSet<ServiceTicketEntity> ServiceTickets { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -75,6 +75,14 @@ public static class PermissionsConstants
         public const string License = "license";
     }
 
+    public static class Ticket
+    {
+        public const string View = "ticket.view";
+        public const string Edit = "ticket.edit";
+        public const string Create = "ticket.create";
+        public const string Delete = "ticket.delete";
+    }
+
     /// <summary>Returns all defined permissions.</summary>
     public static IReadOnlyList<string> GetAll() =>
     [
@@ -86,5 +94,6 @@ public static class PermissionsConstants
         Dashboard.View, Dashboard.Edit, Dashboard.Create, Dashboard.Delete,
         Report.View, Report.Edit, Report.Create, Report.Delete, Report.Export,
         Setting.EmailTemplate, Setting.SystemEmail, Setting.Notification, Setting.AdminEmailAddress, Setting.SystemSettings, Setting.License,
+        Ticket.View, Ticket.Edit, Ticket.Create, Ticket.Delete,
     ];
 }

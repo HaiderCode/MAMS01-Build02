@@ -8,7 +8,6 @@ namespace Mams.Core.Dtos;
 public record DepartmentBaseDto
 {
     [Required, StringLength(255)]
-    [RegularExpression(@"^\S.*$", ErrorMessage = "Department Name cannot start with whitespace.")]
     public string Name { get; set; } = string.Empty;
 
     [StringLength(1000)]

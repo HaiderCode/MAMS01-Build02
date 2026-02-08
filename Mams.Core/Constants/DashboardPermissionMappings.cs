@@ -17,6 +17,7 @@ public static class DashboardPermissionMappings
             { (DashboardConstants.Categories.General, DashboardConstants.Labels.Department, DashboardConstants.Actions.Read), PermissionsConstants.Department.View },
             { (DashboardConstants.Categories.General, DashboardConstants.Labels.Location, DashboardConstants.Actions.Read), PermissionsConstants.Location.View },
             { (DashboardConstants.Categories.General, DashboardConstants.Labels.DepartmentRepresentative, DashboardConstants.Actions.Read), PermissionsConstants.DepartmentRepresentative.View },
+            { (DashboardConstants.Categories.General, DashboardConstants.Labels.ServiceTicket, DashboardConstants.Actions.Read),PermissionsConstants.Ticket.View },
 
             // Managment → Dashboard → Create/Edit/Delete
             { (DashboardConstants.Categories.Management, DashboardConstants.Labels.Dashboard, DashboardConstants.Actions.Create), PermissionsConstants.Dashboard.Create },

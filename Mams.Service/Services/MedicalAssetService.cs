@@ -21,7 +21,7 @@ public class MedicalAssetService(IMedicalAssetRepository repository) : IMedicalA
 
     public async Task<MedicalAssetReadDto> CreateLAssetAsync(ClaimsPrincipal user, MedicalAssetCreateDto newDto, CancellationToken cancellationToken = default)
     {
-        if(!AuthorizationHelper.HasPermission(user, PermissionsConstants.Asset.Create))
+        if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.Asset.Create))
             throw new UnauthorizedAccessException("You do not have permission to create an asset.");
 
         if (!ValidationDtoHelper.ValidateDto(newDto, out var results))
