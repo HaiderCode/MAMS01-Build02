@@ -14,4 +14,6 @@ public interface IUserRepository
 
     // Retrieves full user data (including role and permissions) by normalized email.
     Task<UserAuthorizationDto?> GetFullAuthUserAsync(string normalizedEmail, CancellationToken cancellationToken = default);
+
+    Task<UserReadDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
 }

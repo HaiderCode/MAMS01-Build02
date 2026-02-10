@@ -79,6 +79,7 @@ public static class Program
         builder.Services.AddScoped<ILocationService, LocationService>();
         builder.Services.AddScoped<IMedicalAssetService, MedicalAssetService>();
         builder.Services.AddScoped<IServiceTicketService, ServiceTicketService>();
+        builder.Services.AddScoped<IUserService, UserService>();
 
         // Repositories
         builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();

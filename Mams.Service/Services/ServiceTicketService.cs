@@ -7,6 +7,8 @@ using Mams.Service.Interfaces;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 
+using static Mams.Core.Constants.PermissionsConstants;
+
 namespace Mams.Service.Services;
 
 public class ServiceTicketService(IServiceTicketRepository repository) : IServiceTicketService
@@ -66,7 +68,6 @@ public class ServiceTicketService(IServiceTicketRepository repository) : IServic
             throw new ValidationException(string.Join("; ", results.Select(r => r.ErrorMessage ?? "Invalid")));
 
         var updated = await repository.UpdateAsync(updatedDto, cancellationToken);
-
         return updated is null ? throw new InvalidOperationException("The specified service ticket could not be found.") : updated;
     }
 }
