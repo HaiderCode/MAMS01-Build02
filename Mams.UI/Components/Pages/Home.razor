@@ -5,7 +5,7 @@
 
 <PageTitle>Home</PageTitle>
 
-<div class="container-fluid mt-4">
+<div class="container-fluid mt-5">
     <div class="row">
         <div class="col-12">
             @if (isLoading)
@@ -16,9 +16,10 @@
             else if (isAuthenticated)
             {
                 <h1 class="mb-3">Welcome, @fullName!</h1>
-                <p class="text-success">You are authenticated and authorized.</p>
+                <p class="text-success">Medical Assets Management System</p>
+                <p class="text-success text-muted">Version 01 - Build 02</p>
 
-                <h4>Your Roles:</h4>
+              @*   <h4>Your Roles:</h4>
                 <ul>
                     @foreach (var role in roles)
                     {
@@ -32,7 +33,7 @@
                     {
                         <li>@claim.Type: @claim.Value</li>
                     }
-                </ul>
+                </ul> *@
             }
             else
             {
