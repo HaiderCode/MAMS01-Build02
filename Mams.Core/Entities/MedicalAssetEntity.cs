@@ -89,4 +89,6 @@ public class MedicalAssetEntity
 
     [DeleteBehavior(DeleteBehavior.SetNull)]
     public LocationEntity? LocationEntity { get; set; }
+
+    public ICollection<ServiceTicketEntity> ServiceTicketEntities { get; set; } = [];
 }

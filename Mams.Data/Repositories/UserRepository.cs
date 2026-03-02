@@ -111,6 +111,17 @@ public class UserRepository(IDbContextFactory<MamsDbContext> contextFactory) : I
         return entity is null ? null : MapToDto(entity);
     }
 
+    public async Task<List<UserReadDto>> GetAllAsync(CancellationToken cancellationToken = default)
+    {
+        await using var db = contextFactory.CreateDbContext();
+        var entities = await db.Users
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
+
+        return [.. entities.Select(MapToDto)];
+    }
+
+
     private static UserReadDto MapToDto(UserEntity entity)
     {
         return new UserReadDto

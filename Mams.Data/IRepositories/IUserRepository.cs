@@ -16,4 +16,6 @@ public interface IUserRepository
     Task<UserAuthorizationDto?> GetFullAuthUserAsync(string normalizedEmail, CancellationToken cancellationToken = default);
 
     Task<UserReadDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
+
+    Task<List<UserReadDto>> GetAllAsync(CancellationToken cancellationToken = default);
 }

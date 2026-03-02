@@ -62,7 +62,7 @@ public static class DashboardConstants
         new Dictionary<string, IReadOnlyList<string>>
         {
             { Categories.General, [ Labels.Dashboard, Labels.Asset, Labels.User, Labels.Report,Labels.Department,Labels.Location, Labels.DepartmentRepresentative, Labels.ServiceTicket] },
-            { Categories.Management, [ Labels.Dashboard, Labels.Asset, Labels.User, Labels.Report,Labels.Department,Labels.Location, Labels.DepartmentRepresentative] },
+            { Categories.Management, [ Labels.Dashboard, Labels.Asset, Labels.User, Labels.Report,Labels.Department,Labels.Location, Labels.DepartmentRepresentative, Labels.ServiceTicket] },
             { Categories.Settings, [ Labels.EmailTemplate, Labels.SystemEmail, Labels.Notification, Labels.AdminEmailAddress, Labels.SystemSettings, Labels.License]},
         };
 
@@ -88,6 +88,7 @@ public static class DashboardConstants
             {(Categories.Management, Labels.Department), [Actions.Create, Actions.Edit, Actions.Delete]},
             {(Categories.Management, Labels.Location), [Actions.Create, Actions.Edit, Actions.Delete] },
             {(Categories.Management, Labels.DepartmentRepresentative), [Actions.Create, Actions.Edit, Actions.Delete]},
+            {(Categories.Management, Labels.ServiceTicket), [Actions.Create, Actions.Edit, Actions.Delete]},
             
             // Settings Category
             {(Categories.Settings, Labels.EmailTemplate), [Actions.Manage]},

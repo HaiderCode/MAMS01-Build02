@@ -19,7 +19,6 @@ public static class FormatTextHelper
                                                                         .Trim();
 
 
-
     public static string? ToTitleCaseOptional(string? input) =>
              string.IsNullOrWhiteSpace(input)
                    ? null
@@ -28,18 +27,28 @@ public static class FormatTextHelper
                                                                         .Replace("_", " "))
                                                                         .Replace(".", " ")
                                                                         .Trim();
+    // Normalize required string before saving to database
+    // (e.g., trim and convert to lower case)
+    // input never null or empty
+    public static string NormalizeRequired(string input)
+        => input.Trim().ToLowerInvariant();
 
-    public static string NormalizeRequired(string? input)
-        => (input ?? string.Empty).Trim().ToLowerInvariant();
-
+    // Normalize optinal string before saving to database
+    // (e.g., trim and convert to lower case)
+    // input maybe null or empty
     public static string? NormalizeOptional(string? input)
         => string.IsNullOrWhiteSpace(input)
                 ? null
                 : input.Trim().ToLowerInvariant();
 
-    public static string AllCapsRequired(string? input) =>
-       (input ?? string.Empty).Trim().ToUpperInvariant();
+    // Capatalize required string
+    // input never null or empty
+    public static string AllCapsRequired(string input) =>
+       input.Trim().ToUpperInvariant();
 
+
+    // Capatalize optinal string
+    // input never null or empty
     public static string? AllCapsOptional(string? input)
        => string.IsNullOrWhiteSpace(input)
                ? null

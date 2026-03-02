@@ -45,15 +45,11 @@
     }
     else if (!serviceTickets.Any())
     {
-        <div class="container-fluid mt-4">
-            <div class="row">
-                <div class="col-12">
-                    <div class="alert alert-warning">
-                        <h3 class="alert-heading">No Service Tickets Available!</h3>
-                        <p>There is no service tickets registered.</p>
-                        <p>Please contact your administrator.</p>
-                    </div>
-                </div>
+        <div class="container mt-4">
+            <div class="alert alert-warning">
+                <h3 class="alert-heading">No Service Tickets Available!</h3>
+                <p>There is no service tickets registered.</p>
+                <p>Please contact your administrator.</p>
             </div>
         </div>
     }
@@ -82,15 +78,7 @@
 
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    @* Added custom class 'ticket-grid' for the CSS overrides above *@
                     <QuickGrid Items="@(FilteredTickets!.AsQueryable())" TGridItem="ServiceTicketReadDto" Class="table table-hover mb-0 ticket-grid" theme="default">
-
-                        @* STRATEGY FOR CLICKABLE ROWS: 
-                           1. Class="p-0" removes default TD padding.
-                           2. Inner DIV has "p-2" (or p-3) to add padding back inside the click area.
-                           3. Inner DIV handles the @onclick.
-                        *@
-
                         <TemplateColumn Title="Ticket ID" Class="p-0">
                             <ChildContent Context="context">
                                 <div class="p-2 clickable-cell" @onclick="() => ShowDetails(context)">
@@ -135,8 +123,7 @@
                             <ChildContent Context="context">
                                 <div class="p-2 clickable-cell" @onclick="() => ShowDetails(context)">
                                     <div class="text-truncate" style="max-width:380px">
-                                        @if (context.CreatedUserId.HasValue
-                                                                            && userIdToNameMap.TryGetValue(context.CreatedUserId.Value, out var userFullName))
+                                        @if (userIdToNameMap.TryGetValue(context.CreatedUserId, out var userFullName))
                                         {
                                             <span>@userFullName</span>
                                         }
@@ -153,10 +140,10 @@
                             <ChildContent Context="context">
                                 <div class="p-2 clickable-cell" @onclick="() => ShowDetails(context)">
                                     <div class="text-truncate" style="max-width:380px">
-                                        @if (context.AssignedUserOne.HasValue
-                                                                            && userIdToNameMap.TryGetValue(context.AssignedUserOne.Value, out var userFullName))
+                                        @if (context.AssignedUserOneId.HasValue
+                                                                            && userIdToNameMap.TryGetValue(context.AssignedUserOneId.Value, out var firstUserFullName))
                                         {
-                                            <span>@userFullName</span>
+                                            <span>@firstUserFullName</span>
                                         }
                                         else
                                         {
@@ -171,10 +158,10 @@
                             <ChildContent Context="context">
                                 <div class="p-2 clickable-cell" @onclick="() => ShowDetails(context)">
                                     <div class="text-truncate" style="max-width:380px">
-                                        @if (context.AssignedUserTwo.HasValue
-                                                                            && userIdToNameMap.TryGetValue(context.AssignedUserTwo.Value, out var userFullName))
+                                        @if (context.AssignedUserTwoId.HasValue
+                                                                            && userIdToNameMap.TryGetValue(context.AssignedUserTwoId.Value, out var secondUserFullName))
                                         {
-                                            <span>@userFullName</span>
+                                            <span>@secondUserFullName</span>
                                         }
                                         else
                                         {
@@ -195,16 +182,6 @@
                             </ChildContent>
                         </TemplateColumn>
 
-                        <TemplateColumn Title="Update At" Class="p-0">
-                            <ChildContent Context="context">
-                                <div class="p-2 clickable-cell" @onclick="() => ShowDetails(context)">
-                                    <div class="text-truncate" style="max-width:380px">
-                                        @(context.LastUpdatedAt?.ToString("g") ?? "Not updated yet")
-                                    </div>
-                                </div>
-                            </ChildContent>
-                        </TemplateColumn>
-
                         <TemplateColumn Title="Resolved At" Class="p-0">
                             <ChildContent Context="context">
                                 <div class="p-2 clickable-cell" @onclick="() => ShowDetails(context)">
@@ -215,12 +192,11 @@
                             </ChildContent>
                         </TemplateColumn>
 
-                        <TemplateColumn Title="Related Asset Barcode" Class="p-0">
+                        <TemplateColumn Title="Medical Asset Barcode" Class="p-0">
                             <ChildContent Context="context">
                                 <div class="p-2 clickable-cell" @onclick="() => ShowDetails(context)">
                                     <div class="text-truncate" style="max-width:380px">
-                                        @if (context.RelatedAssetId.HasValue
-                                                                            && assetIdToBarcodeMap.TryGetValue(context.RelatedAssetId.Value, out var assetBarCode))
+                                        @if (assetIdToBarcodeMap.TryGetValue(context.MedicalAssetId, out var assetBarCode))
                                         {
                                             <span>@assetBarCode</span>
                                         }
@@ -233,11 +209,6 @@
                             </ChildContent>
                         </TemplateColumn>
 
-                        @* ACTIONS COLUMN:
-                           - No 'p-0' class (keeps standard padding).
-                           - No @onclick handler on container.
-                           - No 'clickable-cell' class.
-                        *@
                         <TemplateColumn Title="Actions">
                             <ChildContent Context="context">
                                 <div class="d-flex gap-2">
@@ -284,17 +255,37 @@
                     <button type="button" class="btn-close" @onclick="CloseModal"></button>
                 </div>
                 <div class="modal-body">
-                    <p><strong>Title:</strong> @selectedTicket.Title</p>
-                    <p><strong>Description:</strong> @(string.IsNullOrWhiteSpace(selectedTicket.Description)
-                                                        ? "No Description provided."
-                                                        : selectedTicket.Description)</p>
+                    <p><strong>Ticket Id:</strong> @selectedTicket.Id.ToString()</p>
 
-                    <p><strong>Resolution:</strong></p>
-                    <p>
-                        @(string.IsNullOrWhiteSpace(selectedTicket.ResolutionNotes)
-                                            ? "Not resolved yet"
-                                            : selectedTicket.ResolutionNotes)
-                    </p>
+                    @if (!string.IsNullOrWhiteSpace(selectedTicket.Description))
+                    {
+                        <p><strong>Description:</strong> @selectedTicket.Description</p>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(selectedTicket.ResolutionNotes))
+                    {
+                        <p><strong>Resolution Notes:</strong> @selectedTicket.ResolutionNotes</p>
+                    }
+
+                    @if (selectedTicket.LastUpdatedAt.HasValue)
+                    {
+                        <p><strong>Last Updated At:</strong> @selectedTicket.LastUpdatedAt.Value.ToString("g")</p>
+                    }
+
+                    @if (selectedTicket.AssignedDate.HasValue)
+                    {
+                        <p><strong>Assigned Date:</strong> @selectedTicket.AssignedDate.Value.ToString("g")</p>
+                    }
+
+                    @if (selectedTicket.DueDate.HasValue)
+                    {
+                        <p><strong>Due Date:</strong> @selectedTicket.DueDate.Value.ToString("g")</p>
+                    }
+
+                    @if (selectedTicket.ExpirationDate.HasValue)
+                    {
+                        <p><strong>Expiration Date:</strong> @selectedTicket.ExpirationDate.Value.ToString("g")</p>
+                    }
                 </div>
                 <div class="modal-footer">
                     <button class="btn btn-secondary" @onclick="CloseModal">Close</button>
@@ -303,6 +294,7 @@
         </div>
     </div>
 }
+
 
 @code {
     private List<ServiceTicketReadDto>? serviceTickets;
@@ -328,17 +320,15 @@
     private IEnumerable<ServiceTicketReadDto>? FilteredTickets =>
     string.IsNullOrWhiteSpace(searchTerm)
     ? serviceTickets
-    : serviceTickets?.Where(t =>
-    (t.Title).Contains(searchTerm, StringComparison.OrdinalIgnoreCase)
-    || (t.Id.ToString().Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
+    : serviceTickets?.Where(t => (t.Id.ToString().Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
+    || (t.Title.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
     || (t.Type.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
     || (t.Stage.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
-    || (t.RelatedAssetId?.ToString().Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false)
-    || (t.AssignedUserOne?.ToString().Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false)
-    || (t.AssignedUserTwo?.ToString().Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false)
-    || (t.CreatedUserId?.ToString().Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false)
+    || (assetIdToBarcodeMap.TryGetValue(t.MedicalAssetId, out var assetBarCode) && assetBarCode.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
+    || (t.AssignedUserOneId.HasValue && userIdToNameMap.TryGetValue(t.AssignedUserOneId.Value, out var name1) && name1.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
+    || (t.AssignedUserTwoId.HasValue && userIdToNameMap.TryGetValue(t.AssignedUserTwoId.Value, out var name2) && name2.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
+    || (userIdToNameMap.TryGetValue(t.CreatedUserId, out var name3) && name3.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
     || (t.CreatedAt.ToString("g", CultureInfo.CurrentCulture).Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
-    || (t.LastUpdatedAt?.ToString("g", CultureInfo.CurrentCulture).Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false)
     || (t.ResolvedAt?.ToString("g", CultureInfo.CurrentCulture).Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false));
 
     protected override async Task OnInitializedAsync()
@@ -346,9 +336,7 @@
         try
         {
             user = (await AuthStateProvider.GetAuthenticationStateAsync()).User;
-            // Try to get the user ID from the NameIdentifier claim
-            var userIdClaim = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            int? userId = int.TryParse(userIdClaim, out var parsedId) ? parsedId : null;
+            var userId = AuthorizationHelper.GetUserId(user);
 
             serviceTickets = await TicketService.GetAllServiceTicketsAsync(user);
 
@@ -358,27 +346,27 @@
                 {
                     // Admins/Superusers: see all tickets, but prioritize those assigned to them
                     serviceTickets = serviceTickets
-                    .OrderBy(t => (t.AssignedUserOne == userId || t.AssignedUserTwo == userId) ? 0 : 1)
-                    .ThenBy(t => t.AssignedUserOne)
-                    .ThenBy(t => t.AssignedUserTwo)
+                    .OrderBy(t => (t.AssignedUserOneId == userId || t.AssignedUserTwoId == userId) ? 0 : 1)
+                    .ThenBy(t => t.AssignedUserOneId)
+                    .ThenBy(t => t.AssignedUserTwoId)
                     .ToList();
                 }
                 else
                 {
                     // Regular users: only see tickets assigned to them
                     serviceTickets = serviceTickets
-                    .Where(t => t.AssignedUserOne == userId || t.AssignedUserTwo == userId || t.CreatedUserId == userId)
-                    .OrderBy(t => t.AssignedUserOne)
-                    .ThenBy(t => t.AssignedUserTwo)
+                    .Where(t => t.AssignedUserOneId == userId || t.AssignedUserTwoId == userId || t.CreatedUserId == userId)
+                    .OrderBy(t => t.AssignedUserOneId)
+                    .ThenBy(t => t.AssignedUserTwoId)
                     .ToList();
                 }
+
 
                 // Showing Asset Barcode instead of Asset ID
                 assetIdToBarcodeMap.Clear();
 
                 var assetIds = serviceTickets
-               .Where(t => t.RelatedAssetId.HasValue)
-               .Select(t => t.RelatedAssetId!.Value)
+               .Select(t => t.MedicalAssetId)
                .Distinct()
                .ToList();
 
@@ -399,7 +387,7 @@
                 userIdToNameMap.Clear();
 
                 var userIds = serviceTickets
-                                .SelectMany(t => new[] { t.CreatedUserId, t.AssignedUserOne, t.AssignedUserTwo })
+                                .SelectMany(t => new[] { t.CreatedUserId, t.AssignedUserOneId, t.AssignedUserTwoId })
                                 .Where(id => id.HasValue)
                                 .Select(id => id!.Value)
                                 .Distinct()
@@ -410,9 +398,7 @@
                     try
                     {
                         var userInfo = await UserService.GetUserByIdAsync(id);
-                        userIdToNameMap[id] = string.Join(" ",
-                                                        FormatTextHelper.ToTitleCase(userInfo.FirstName),
-                                                        FormatTextHelper.ToTitleCase(userInfo.LastName));
+                        userIdToNameMap[id] = FormatTextHelper.ToTitleCase(userInfo.FirstName + "." + userInfo.LastName);
 
                     }
                     catch (Exception)

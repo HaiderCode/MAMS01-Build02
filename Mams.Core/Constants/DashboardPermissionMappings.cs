@@ -25,9 +25,9 @@ public static class DashboardPermissionMappings
             { (DashboardConstants.Categories.Management, DashboardConstants.Labels.Dashboard, DashboardConstants.Actions.Delete), PermissionsConstants.Dashboard.Delete },
 
              // Management → Asset → Create/Edit/Delete
-            { (DashboardConstants.Categories.Management, DashboardConstants.Labels.Asset, DashboardConstants.Actions.Create), PermissionsConstants.Department.Create },
-            { (DashboardConstants.Categories.Management, DashboardConstants.Labels.Asset, DashboardConstants.Actions.Edit), PermissionsConstants.Department.Edit },
-            { (DashboardConstants.Categories.Management, DashboardConstants.Labels.Asset, DashboardConstants.Actions.Delete), PermissionsConstants.Department.Delete },
+            { (DashboardConstants.Categories.Management, DashboardConstants.Labels.Asset, DashboardConstants.Actions.Create), PermissionsConstants.Asset.Create },
+            { (DashboardConstants.Categories.Management, DashboardConstants.Labels.Asset, DashboardConstants.Actions.Edit), PermissionsConstants.Asset.Edit },
+            { (DashboardConstants.Categories.Management, DashboardConstants.Labels.Asset, DashboardConstants.Actions.Delete), PermissionsConstants.Asset.Delete },
 
             // Management → User → Create/Edit/Delete
             { (DashboardConstants.Categories.Management, DashboardConstants.Labels.User, DashboardConstants.Actions.Create), PermissionsConstants.User.Create },
@@ -65,5 +65,10 @@ public static class DashboardPermissionMappings
             { (DashboardConstants.Categories.Settings, DashboardConstants.Labels.AdminEmailAddress, DashboardConstants.Actions.Manage), PermissionsConstants.Setting.AdminEmailAddress },
             { (DashboardConstants.Categories.Settings, DashboardConstants.Labels.SystemSettings, DashboardConstants.Actions.Manage), PermissionsConstants.Setting.SystemSettings },
             { (DashboardConstants.Categories.Settings, DashboardConstants.Labels.License, DashboardConstants.Actions.Manage), PermissionsConstants.Setting.License },
+
+            // Management → Tickets → Create/Edit/Delete
+            { (DashboardConstants.Categories.Management, DashboardConstants.Labels.ServiceTicket, DashboardConstants.Actions.Create), PermissionsConstants.Ticket.Create },
+            { (DashboardConstants.Categories.Management, DashboardConstants.Labels.ServiceTicket, DashboardConstants.Actions.Edit), PermissionsConstants.Ticket.Edit },
+            { (DashboardConstants.Categories.Management, DashboardConstants.Labels.ServiceTicket, DashboardConstants.Actions.Delete), PermissionsConstants.Ticket.Delete },
         };
 }

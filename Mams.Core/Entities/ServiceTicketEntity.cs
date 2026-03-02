@@ -1,5 +1,7 @@
 ﻿// ServiceTicketEntity.cs
 
+using Microsoft.EntityFrameworkCore;
+
 using System.ComponentModel.DataAnnotations;
 
 namespace Mams.Core.Entities;
@@ -23,6 +25,11 @@ public class ServiceTicketEntity
 
     public DateTime CreatedAt { get; set; }
     public DateTime? LastUpdatedAt { get; set; }
+
+    public DateTime? AssignedDate { get; set; }
+    public DateTime? DueDate { get; set; }
+    public DateTime? ExpirationDate { get; set; }
+   
     public DateTime? ResolvedAt { get; set; }
 
     [StringLength(500)]
@@ -30,8 +37,23 @@ public class ServiceTicketEntity
 
 
     // Navigation properties
-    public int? CreatedUserId { get; set; }
-    public int? AssignedUserOne { get; set; }
-    public int? AssignedUserTwo { get; set; }
-    public int? RelatedAssetId { get; set; }
+
+    [Required]
+    public int CreatedUserId { get; set; }
+    [DeleteBehavior(DeleteBehavior.Restrict)]
+    public UserEntity? CreatedUser { get; set; }
+
+    public int? AssignedUserOneId { get; set; }
+    [DeleteBehavior(DeleteBehavior.NoAction)]
+    public UserEntity? AssignedUserOne { get; set; }
+
+    public int? AssignedUserTwoId { get; set; }
+    [DeleteBehavior(DeleteBehavior.NoAction)]
+    public UserEntity? AssignedUserTwo { get; set; }
+
+
+    [Required]
+    public int MedicalAssetId { get; set; }
+    [DeleteBehavior(DeleteBehavior.Restrict)]
+    public MedicalAssetEntity? MedicalAsset { get; set; }
 }

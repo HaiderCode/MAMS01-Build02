@@ -57,10 +57,10 @@ public class AuthService(IUserRepository userRepository, IHttpContextAccessor ht
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new(ClaimTypes.Name, $"{user.FirstName} {user.LastName}".Trim()),
+            new(ClaimTypes.Name, $"{user.FirstName} {user.LastName}".Trim().ToLowerInvariant()),
             new(ClaimTypes.Email, user.Email.Trim().ToLowerInvariant()),
-            new("ActiveState", user.ActiveState.ToString().Trim().ToLowerInvariant()),
-            new("UserConfirmed", user.UserConfirmed.ToString().Trim().ToLowerInvariant())
+            new(ClaimTypesConstants.ActiveState, user.ActiveState.ToString().Trim().ToLowerInvariant()),
+            new(ClaimTypesConstants.UserConfirmed, user.UserConfirmed.ToString().Trim().ToLowerInvariant())
         };
 
         if (user.Role is not null)

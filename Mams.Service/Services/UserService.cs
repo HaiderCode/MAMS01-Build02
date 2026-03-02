@@ -6,6 +6,12 @@ namespace Mams.Service.Services;
 
 public class UserService(IUserRepository repository) : IUserService
 {
+    public Task<List<UserReadDto>> GetAllUsersAsync(CancellationToken cancellationToken = default)
+    {
+        var items = repository.GetAllAsync(cancellationToken);
+        return items;
+    }
+
     public async Task<UserReadDto> GetUserByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         if (id <= 0)

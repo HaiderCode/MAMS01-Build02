@@ -17,7 +17,7 @@ namespace Mams.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.1")
+                .HasAnnotation("ProductVersion", "10.0.3")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -359,26 +359,35 @@ namespace Mams.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("AssignedUserOne")
+                    b.Property<DateTime?>("AssignedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("AssignedUserOneId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("AssignedUserTwo")
+                    b.Property<int?>("AssignedUserTwoId")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("CreatedUserId")
+                    b.Property<int>("CreatedUserId")
                         .HasColumnType("int");
 
                     b.Property<string>("Description")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<DateTime?>("DueDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ExpirationDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime?>("LastUpdatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("RelatedAssetId")
+                    b.Property<int>("MedicalAssetId")
                         .HasColumnType("int");
 
                     b.Property<string>("ResolutionNotes")
@@ -404,6 +413,14 @@ namespace Mams.Data.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AssignedUserOneId");
+
+                    b.HasIndex("AssignedUserTwoId");
+
+                    b.HasIndex("CreatedUserId");
+
+                    b.HasIndex("MedicalAssetId");
 
                     b.ToTable("ServiceTickets");
                 });
@@ -575,6 +592,39 @@ namespace Mams.Data.Migrations
                     b.Navigation("RoleEntity");
                 });
 
+            modelBuilder.Entity("Mams.Core.Entities.ServiceTicketEntity", b =>
+                {
+                    b.HasOne("Mams.Core.Entities.UserEntity", "AssignedUserOne")
+                        .WithMany()
+                        .HasForeignKey("AssignedUserOneId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Mams.Core.Entities.UserEntity", "AssignedUserTwo")
+                        .WithMany()
+                        .HasForeignKey("AssignedUserTwoId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Mams.Core.Entities.UserEntity", "CreatedUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Mams.Core.Entities.MedicalAssetEntity", "MedicalAsset")
+                        .WithMany("ServiceTicketEntities")
+                        .HasForeignKey("MedicalAssetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AssignedUserOne");
+
+                    b.Navigation("AssignedUserTwo");
+
+                    b.Navigation("CreatedUser");
+
+                    b.Navigation("MedicalAsset");
+                });
+
             modelBuilder.Entity("Mams.Core.Entities.UserEntity", b =>
                 {
                     b.HasOne("Mams.Core.Entities.RoleEntity", "RoleEntity")
@@ -618,6 +668,11 @@ namespace Mams.Data.Migrations
             modelBuilder.Entity("Mams.Core.Entities.LocationEntity", b =>
                 {
                     b.Navigation("MedicalAssetEntities");
+                });
+
+            modelBuilder.Entity("Mams.Core.Entities.MedicalAssetEntity", b =>
+                {
+                    b.Navigation("ServiceTicketEntities");
                 });
 
             modelBuilder.Entity("Mams.Core.Entities.PermissionEntity", b =>

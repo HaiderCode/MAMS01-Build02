@@ -7,8 +7,6 @@ using Mams.Service.Interfaces;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 
-using static Mams.Core.Constants.PermissionsConstants;
-
 namespace Mams.Service.Services;
 
 public class ServiceTicketService(IServiceTicketRepository repository) : IServiceTicketService
@@ -18,10 +16,27 @@ public class ServiceTicketService(IServiceTicketRepository repository) : IServic
         if (!AuthorizationHelper.HasPermission(user, PermissionsConstants.Ticket.Create))
             throw new UnauthorizedAccessException("You do not have permission to create a service ticket.");
 
+        var userId = AuthorizationHelper.GetUserId(user)
+           ?? throw new UnauthorizedAccessException("You do not have permission to create a service ticket.");
+
         if (!ValidationDtoHelper.ValidateDto(newDto, out var results))
             throw new ValidationException(string.Join("; ", results.Select(r => r.ErrorMessage ?? "Invalid")));
 
-        return await repository.AddAsync(newDto, cancellationToken);
+
+        // Set default values for new service ticket in case passby the UI
+        newDto.CreatedAt = DateTime.UtcNow;
+        newDto.CreatedUserId = userId;
+        newDto.Stage = ServiceTicketConstants.Stage.New;
+
+        if (AuthorizationHelper.IsInRole(user, RolesConstants.User))
+        {
+            newDto.AssignedUserOneId = userId;
+            newDto.Stage = ServiceTicketConstants.Stage.Assigned;
+            newDto.AssignedDate = DateTime.UtcNow;
+        }
+
+        var created = await repository.AddAsync(newDto, cancellationToken);
+        return created is null ? throw new InvalidOperationException("The service ticket could not be created.") : created;
     }
 
     public async Task<bool> DeleteServiceTicketAsync(ClaimsPrincipal user, int id, CancellationToken cancellationToken = default)
@@ -34,7 +49,7 @@ public class ServiceTicketService(IServiceTicketRepository repository) : IServic
 
         var deleted = await repository.DeleteAsync(id, cancellationToken);
 
-        return !deleted ? throw new InvalidOperationException("The specified service ticket could not be found.") : true;
+        return !deleted ? throw new InvalidOperationException("The specified service ticket could not be deleted.") : true;
     }
 
     public async Task<List<ServiceTicketReadDto>> GetAllServiceTicketsAsync(ClaimsPrincipal user, CancellationToken cancellationToken = default)
@@ -43,7 +58,7 @@ public class ServiceTicketService(IServiceTicketRepository repository) : IServic
             throw new UnauthorizedAccessException("You do not have permission to view the service tickets.");
 
         var items = await repository.GetAllAsync(cancellationToken);
-        return items;
+        return items is null ? throw new InvalidOperationException("Error retriving service tickets.") : items;
     }
 
     public async Task<ServiceTicketReadDto> GetServiceTicketByIdAsync(ClaimsPrincipal user, int id, CancellationToken cancellationToken = default)
@@ -67,7 +82,15 @@ public class ServiceTicketService(IServiceTicketRepository repository) : IServic
         if (!ValidationDtoHelper.ValidateDto(updatedDto, out var results))
             throw new ValidationException(string.Join("; ", results.Select(r => r.ErrorMessage ?? "Invalid")));
 
+        var userId = AuthorizationHelper.GetUserId(user);
+
+        if (AuthorizationHelper.IsInRole(user, RolesConstants.User) && (updatedDto.AssignedUserOneId != userId || updatedDto.AssignedUserTwoId != userId))
+            throw new UnauthorizedAccessException("You do not have permission to edit this service ticket.");
+
+        // Set default values for update service ticket in case passby the UI
+        updatedDto.LastUpdatedAt ??= DateTime.UtcNow;
+
         var updated = await repository.UpdateAsync(updatedDto, cancellationToken);
-        return updated is null ? throw new InvalidOperationException("The specified service ticket could not be found.") : updated;
+        return updated is null ? throw new InvalidOperationException("The specified service ticket could not be edit.") : updated;
     }
 }
